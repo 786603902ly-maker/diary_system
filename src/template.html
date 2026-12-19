@@ -711,6 +711,12 @@
   });
 
   function principleById(id){ return DATA.principles.find(function(p){ return p.id === id; }); }
+  // 合并掉的旧条目 ID（mergedIds）落到保留下来的条目上，旧书签/链接不失效
+  function resolvePrincipleId(id){
+    if(principleById(id)) return id;
+    var p = DATA.principles.find(function(p){ return (p.mergedIds || []).indexOf(id) !== -1; });
+    return p ? p.id : id;
+  }
   function quadrantById(id){ return DATA.quadrants.find(function(q){ return q.id === id; }); }
   function truthById(id){ return BOOKS.universalTruths.find(function(t){ return t.id === id; }); }
   function bookById(id){ return BOOKS.books.find(function(b){ return b.id === id; }); }
@@ -1669,6 +1675,7 @@
     state.tab = 'quotes'; setActiveTab('quotes'); state.search = ''; searchInput.value = ''; state.jumpTo = id; render();
   }
   function jumpToKB(id){
+    id = resolvePrincipleId(id);
     pushNav();
     state.tab = 'kb'; setActiveTab('kb'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
   }
@@ -1823,6 +1830,7 @@
   // on first load, routing to whichever tab (kb / pyramid / library) the id belongs to.
   if(location.hash && location.hash.length > 1){
     var hashId = decodeURIComponent(location.hash.slice(1));
+    hashId = resolvePrincipleId(hashId);
     if(principleById(hashId)){ state.tab = 'kb'; setActiveTab('kb'); state.expanded[hashId] = true; state.jumpTo = hashId; }
     else if(resolveConceptId(hashId)){ var cid0 = resolveConceptId(hashId); state.tab = 'graph'; setActiveTab('graph'); state.expanded[cid0] = true; state.jumpTo = cid0; }
     else if(libById(hashId)){ state.tab = 'library'; setActiveTab('library'); state.expanded[hashId] = true; state.jumpTo = hashId; }
