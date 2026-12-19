@@ -409,6 +409,7 @@
   .book-status{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line);}
   .book-status.distilled{background:var(--recent);}
   .book-status.in-progress{background:var(--star);}
+  .book-status.notes-only{background:#7da0db;}
   .book-title{font-weight:600;font-size:.86rem;}
   .book-author{font-size:.72rem;color:var(--ink-faint);margin-left:6px;}
   .book-links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
@@ -1838,7 +1839,9 @@
       } else {
         var key = state.notesBook + '|' + entry.src;
         panel += '<div class="nt-tools">' + entries.map(function(e){
-            return '<button class="nt-src' + (e === entry ? ' active' : '') + '" data-nt-src="' + e.src + '">' + KIND_ICON[e.kind] + ' ' + esc(e.label.split(' · ')[0]) + '</button>';
+            var sameKind = entries.filter(function(o){ return o.kind === e.kind; }).length > 1;
+            var lab = sameKind ? e.label.split(' · ').slice(-1)[0] : e.label.split(' · ')[0];
+            return '<button class="nt-src' + (e === entry ? ' active' : '') + '" data-nt-src="' + e.src + '">' + KIND_ICON[e.kind] + ' ' + esc(lab) + '</button>';
           }).join('') +
           '<span style="flex:1"></span>' +
           '<button class="nt-opt' + (state.notesMineOnly ? ' on' : '') + '" data-nt-mine="1">🖊 只看我的批注（' + entry.blocks.filter(function(x){ return x[3]; }).length + '）</button>' +
@@ -1848,6 +1851,7 @@
           '</div>' +
           '<div class="graph-hint" style="margin:0 0 8px">' + esc(entry.label) +
           (entry.driveId ? ' · <a href="https://docs.google.com/document/d/' + esc(entry.driveId) + '/edit" target="_blank" rel="noopener">在 Drive 打开原文 ↗</a>' : '') +
+          (entry.driveFileId ? ' · <a href="https://drive.google.com/file/d/' + esc(entry.driveFileId) + '/view" target="_blank" rel="noopener">在 Drive 打开 .xmind ↗</a>' : '') +
           ' · 共 ' + entry.blocks.length + ' 行，点 ▾ 可以折叠一个分支</div>' +
           '<div class="nt-sheet" id="nt-sheet">' + ntBlocksHTML(entry, key) + '</div>';
       }
@@ -1856,7 +1860,8 @@
       '<div class="nt-legend">' +
         '<span><span class="sw" style="background:#e3edfb;color:#1d4fa8">蓝底蓝字</span> 我的批注/举例</span>' +
         '<span><span class="sw" style="border-left:3px solid #1d5fbf;background:#eef4fd">左侧实线</span> 整行是我写的</span>' +
-        '<span><span class="sw" style="border-left:3px dashed #1d5fbf">左侧虚线</span> 没上色，按“比如我…”句式推测是我写的</span>' +
+        '<span><span class="sw" style="border-left:3px dashed #1d5fbf">左侧虚线</span> 没上色，但句子里有“我/公司/宝宝…”或联系到别的书，推测是我写的</span>' +
+        '<span>XMind 里我当年配色每张图不一样：有图例节点（“我的个人想法”“我个人想到的例子”）的按图例认，其余按句子判断</span>' +
         '<span><span class="nt-tag">啊</span><span class="nt-tag">辟</span> 我当年的反应标签</span>' +
         '<span>其余颜色/加粗/下划线/底色 = 我当年在文档或 XMind 里标的原样</span>' +
         '<span>📄 文档笔记 · 🧠 XMind · 🗺 思维导图 · 📱 微信读书划线+想法</span>' +
@@ -1911,7 +1916,7 @@
     if(!order.length){ main.innerHTML = '<div class="empty-hint">没有匹配的书。</div>'; return; }
     var withLib = BOOKS.books.filter(function(b){ return (BOOKS.library || []).some(function(e){ return e.book === b.id; }); }).length;
     var html = '<div class="stat-pill" style="margin-bottom:14px;display:inline-block;">共 ' + BOOKS.books.length + ' 本 · 读书思维库覆盖 ' + withLib + ' 本 · 书籍总结 ' + Object.keys(summaryOf).length + ' 本</div>' +
-      '<div class="graph-hint" style="margin:0 0 12px">绿点 = 已拆成读书思维库；黄点 = 只有书籍总结，思维库先收了核心 1 条。每本书后面：📝 跳到书籍总结，🌍 这本书参与的普世概念，📖 这本书的思维库条目。</div>';
+      '<div class="graph-hint" style="margin:0 0 12px">绿点 = 已拆成读书思维库；黄点 = 只有书籍总结，思维库先收了核心 1 条；蓝点 = 只有 XMind 思维导图。每本书后面：📝 跳到书籍总结，🌍 这本书参与的普世概念，📖 这本书的思维库条目。</div>';
     order.forEach(function(doc){
       html += '<div class="book-doc-group"><div class="book-doc-h">' + esc(doc) + '</div>';
       byDoc[doc].forEach(function(b){

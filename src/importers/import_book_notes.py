@@ -4,7 +4,8 @@
   doc   —— 5 个读书笔记 Google 文档（P1/P2/K1/K2/K3），下载为 HTML，按 h1「##书名：」切书，
            书的顺序与 book-os.json 的 books[] b-001…b-040 一一对应。
   wx    —— 微信读书导出（纳瓦尔 / Same as Ever / 贪婪的多巴胺），「发表想法」= 我的想法。
-  xmind —— 4 个 .xmind（content.json），保留节点的字色 / 加粗 / 底色。
+  xmind —— mindcharts 文件夹里全部读书 .xmind（XMIND_BOOKS），保留节点的字色 / 加粗 / 底色；
+           新版读 content.json，XMind 8 旧格式读 content.xml + styles.xml。
   mm    —— Drive 上的 .md 思维导图（纳瓦尔 / Same as Ever），[方括号] = 我的批注。
 
 输出：{meta, books: {bookId: [ {src, kind, label, driveId, blocks: [[t, lv, html, mine], ...]} ]}}
@@ -50,15 +51,26 @@ SOURCES = [
          driveId='1rr1-gslqYU1NMfu1LEKL_HnJ_gyZXt89wv3B4q8yF84', books=['b-041']),
     dict(id='mm-same', kind='mm', file='sameasever_mm.md', label='思维导图 · Same as Ever',
          driveId='19eMvUQcmRlAR3y2uiNbOj-7yAmSAVpp9Zr6ByFrVo8w', books=['b-042']),
-    dict(id='xm-winning', kind='xmind', file='winning', label='XMind 思维导图 · Winning',
-         mine=['#ba69c8', '#f2b807', '#50c3f7'], books=['b-011']),
-    dict(id='xm-beitaoyan', kind='xmind', file='beitaoyan', label='XMind 思维导图 · 被讨厌的勇气',
-         mine=['#50c3f7', '#ba69c8'], books=['b-003']),
-    dict(id='xm-sapiens', kind='xmind', file='sapiens', label='XMind 思维导图 · 人类简史',
-         mine=['#0288d1', '#ff6f00', '#7b1fa2'], books=['b-031']),
-    dict(id='xm-siddhartha', kind='xmind', file='siddhartha', label='XMind 思维导图 · 悉达多',
-         mine=['#ff6f00', '#7b1fa2'], books=['b-010']),
 ]
+
+# mindcharts 文件夹（Drive 1gziBtAyCYrUsfpjRh07OV0EnvpaSYu5Q）里的 XMind：文件名 → bookId。
+# 不是书的（1 个人规划 / template）和旧版本（Winning_v1）不收。同一本书多个版本时按列表顺序，第一个是默认显示。
+XMIND_BOOKS = {
+    '高效能人士的七个习惯': 'b-001', '财富自由之路': 'b-002', '被讨厌的勇气': 'b-003', '被讨厌的勇气_V2': 'b-003',
+    '影响力': 'b-004', '穷查理宝典': 'b-005', '认知觉醒': 'b-006', '系统之美': 'b-007', '心流': 'b-008',
+    '悉达多': 'b-010', 'winning 2024_v2': 'b-011', '卓有成效的管理者': 'b-012', '贪婪的多巴胺_v2': 'b-013',
+    '学习之道': 'b-014', '掌控习惯': 'b-015', '金字塔原理': 'b-016', '远见': 'b-017',
+    '中国历代政治得失': 'b-018', '置身事内': 'b-019', '真希望我父母读过这本书': 'b-021', '医生的修炼': 'b-023',
+    '定投改变命运': 'b-029', '第一次当奶爸': 'b-030', '人类简史': 'b-031', '你是你吃出来的': 'b-032',
+    '法制的细节': 'b-033', '医生的精进': 'b-034', '写给大家看的设计书': 'b-036', '芯片战争': 'b-038',
+    '万历十五年': 'b-039',
+    '于丹读《论语》': 'b-048', '亲密关系': 'b-049', '美国儿科学会育儿百科': 'b-050', '自控力': 'b-051', '读者梁文道': 'b-052',
+}
+# XMind 里"我的想法"的识别：有的图开头放了图例节点（"我的个人想法""我个人想到的例子"），
+# 就用图例的颜色；其余按句子里有没有第一人称 / 联系到别的书来判断（各图配色不统一，没法只靠颜色）。
+FIRST_PERSON = re.compile(r'((?<![自本忘超无唯])我|咱们|公司|TM|Tm|宝宝|柔柔|[Mm]icron|\bmy\b|\bI\b|\bour\b|\bwe\b|类似于|也就是|也是在|书中也|中也提|《[^》]+》(里|中|也))')
+GUESS_START = re.compile(r'^[\s\d.、(（-]*(比如我|好比我|像我|我的想法|我觉得|我也|我们|类似于|也就是|e\.?g\.?\s|like )', re.I)
+LEGEND_MINE = re.compile(r'^(我的个人想法|我个人想到的例子)$')
 
 TREE_RE = re.compile(r'^[\s\u00a0│├└─┌┐┘┬┴┼|]+')
 
@@ -201,21 +213,58 @@ def import_mm(src, path):
 def _xm_color(c):
     if not c or not c.startswith('#'): return None
     c = c[:7].lower()
-    return None if c in ('#000000', '#272727', '#00070a', '#333333') else c
+    return None if c in ('#000000', '#272727', '#00070a', '#333333', '#0a0e16', '#33332d') else c
 
-def import_xmind(src, path):
-    d = json.load(open(os.path.join(path, 'content.json'), encoding='utf8'))
-    mine_c = set(src.get('mine', []))
+def xmind8_to_json(path):
+    """XMind 8 的 content.xml + styles.xml 转成和新版 content.json 一样的结构。"""
+    import xml.etree.ElementTree as ET
+    ns = {'x': 'urn:xmind:xmap:xmlns:content:2.0'}
+    styles = {}
+    sp = os.path.join(path, 'styles.xml')
+    if os.path.exists(sp):
+        for st in ET.parse(sp).getroot().iter('{urn:xmind:xmap:xmlns:style:2.0}style'):
+            props = {}
+            for child in st:
+                for k, v in child.attrib.items():
+                    k = k.replace('{http://www.w3.org/1999/XSL/Format}', 'fo:').replace('{http://www.w3.org/2000/svg}', 'svg:')
+                    props[k] = v
+            styles[st.get('id')] = props
+    def conv(t):
+        title = t.find('x:title', ns)
+        d = {'title': title.text if title is not None else '', 'style': {'properties': styles.get(t.get('style-id'), {})}}
+        notes = t.find('x:notes/x:plain', ns)
+        if notes is not None and (notes.text or '').strip(): d['notes'] = {'plain': {'content': notes.text}}
+        kids = []
+        for tp in t.findall('x:children/x:topics', ns):
+            if tp.get('type') == 'attached': kids += [conv(c) for c in tp.findall('x:topic', ns)]
+        if kids: d['children'] = {'attached': kids}
+        return d
+    root = ET.parse(os.path.join(path, 'content.xml')).getroot()
+    return [{'rootTopic': conv(sh.find('x:topic', ns))} for sh in root.findall('x:sheet', ns)]
+
+def import_xmind_file(path):
+    if os.path.exists(os.path.join(path, 'content.json')):
+        d = json.load(open(os.path.join(path, 'content.json'), encoding='utf8'))
+    else:
+        d = xmind8_to_json(path)
+    # 图例颜色
+    legend = set()
+    def scan(t):
+        c = _xm_color(t.get('style', {}).get('properties', {}).get('fo:color'))
+        if c and LEGEND_MINE.match((t.get('title') or '').strip()): legend.add(c)
+        for ch in t.get('children', {}).get('attached', []): scan(ch)
+    for sh in d: scan(sh['rootTopic'])
     res = []
     def fmt_run(text, props, base):
-        p = dict(base); p.update({k: v for k, v in (props or {}).items()})
+        p = dict(base); p.update(props or {})
         s = html.escape(text, quote=False).replace('\n', '<br>')
         if str(p.get('fo:font-weight', '')) in ('700', 'bold'): s = '<b>' + s + '</b>'
+        if 'underline' in str(p.get('fo:text-decoration', '')): s = '<u>' + s + '</u>'
         c = _xm_color(p.get('fo:color'))
-        if c in mine_c: s = '<span class="mine">' + s + '</span>'
+        if c in legend: s = '<span class="mine">' + s + '</span>'
         elif c and c != '#ffffff':
             r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
-            if (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72:   # 黄色这类浅色字在白底上看不清：改成同色高亮底
+            if (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72:   # 黄色/浅粉这类浅色字在白底上看不清：改成同色高亮底
                 s = '<mark style="background:' + c + '">' + s + '</mark>'
             else:
                 s = '<span style="color:' + c + '">' + s + '</span>'
@@ -223,21 +272,29 @@ def import_xmind(src, path):
     def walk(t, lv):
         props = t.get('style', {}).get('properties', {})
         runs = t.get('attributedTitle')
+        title = t.get('title') or ''
         cols = []
-        if runs and ''.join(r.get('text', '') for r in runs).strip() == (t.get('title') or '').strip():
+        if runs and ''.join(r.get('text', '') for r in runs).strip() == title.strip():
             parts = []
             for r in runs:
-                s, c = fmt_run(r.get('text', ''), {k: v for k, v in r.items() if k != 'text'}, props); parts.append(s); cols.append(c)
+                s_, c = fmt_run(r.get('text', ''), {k: v for k, v in r.items() if k != 'text'}, props); parts.append(s_); cols.append(c)
             h = ''.join(parts)
         else:
-            h, c = fmt_run(t.get('title') or '', {}, props); cols.append(c)
-        fill = props.get('svg:fill', '')
+            h, c = fmt_run(title, {}, props); cols.append(c)
+        fill = props.get('svg:fill', '') or ''
         fc = None
         if fill.startswith('#') and not (len(fill) == 9 and fill[7:] == '00'):
             fc = fill[:7].lower()
-        if fc and fc != '#ffffff':
+        if fc and fc != '#ffffff' and lv > 0:
             h = '<mark style="background:' + fc + (';color:#fff' if _xm_color(props.get('fo:color')) == '#ffffff' else '') + '">' + h + '</mark>'
-        mine = 1 if cols and all(c in mine_c for c in cols if c is not None) and any(c in mine_c for c in cols) else 0
+        in_legend = any(c in legend for c in cols if c)
+        mine = 0
+        if in_legend: mine = 1
+        elif lv > 1 and any(c and c != '#ffffff' for c in cols) and FIRST_PERSON.search(title): mine = 1
+        elif lv > 1 and GUESS_START.search(title): mine = 2
+        if mine == 1 and not in_legend:
+            # 我的批注统一用批注蓝：去掉原来的字色/浅色高亮，只留加粗下划线
+            h = '<span class="mine">' + re.sub(r'</?(mark|span)( [^>]*)?>', '', h) + '</span>'
         res.append(['h2' if lv == 0 else 'li', max(lv - 1, 0), h, mine])
         n = t.get('notes', {})
         if n:
@@ -245,7 +302,7 @@ def import_xmind(src, path):
             if txt.strip(): res.append(['p', lv, '📝 ' + html.escape(txt, quote=False).replace('\n', '<br>'), 1])
         for ch in t.get('children', {}).get('attached', []): walk(ch, lv + 1)
     for sheet in d: walk(sheet['rootTopic'], 0)
-    return {src['books'][0]: {'blocks': res}}
+    return res, sorted(legend)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -254,20 +311,32 @@ def main():
     ap.add_argument('--mm-dir', required=True)
     a = ap.parse_args()
     books = {}
+    # XMind：--xmind-dir 下每个子目录是一个解压好的 .xmind，index.json = {driveFileId: 文件名}
+    idx = json.load(open(os.path.join(a.xmind_dir, 'index.json'), encoding='utf8'))
+    order = {k: i for i, k in enumerate(XMIND_BOOKS)}
+    xm_sources = []
+    for fid, fname in sorted(idx.items(), key=lambda kv: order.get(kv[1].replace('.xmind', '').strip(), 999)):
+        name = fname.replace('.xmind', '').strip()
+        bid = XMIND_BOOKS.get(name)
+        if not bid: continue
+        blocks, legend = import_xmind_file(os.path.join(a.xmind_dir, fid))
+        books.setdefault(bid, []).append({'src': 'xm-' + fid[:8], 'kind': 'xmind', 'label': 'XMind 思维导图 · ' + name,
+                                          'driveFileId': fid, 'blocks': blocks})
+        xm_sources.append({'id': 'xm-' + fid[:8], 'kind': 'xmind', 'label': name, 'driveFileId': fid, 'mine': legend})
     for src in SOURCES:
-        base = {'doc': a.html_dir, 'wx': a.html_dir, 'mm': a.mm_dir, 'xmind': a.xmind_dir}[src['kind']]
-        fn = {'doc': import_doc, 'wx': import_wx, 'mm': import_mm, 'xmind': import_xmind}[src['kind']]
+        base = {'doc': a.html_dir, 'wx': a.html_dir, 'mm': a.mm_dir}[src['kind']]
+        fn = {'doc': import_doc, 'wx': import_wx, 'mm': import_mm}[src['kind']]
         for bid, v in fn(src, os.path.join(base, src['file'])).items():
             entry = {'src': src['id'], 'kind': src['kind'], 'label': src['label'],
                      'driveId': src.get('driveId'), 'blocks': v['blocks']}
             if v.get('title'): entry['docTitle'] = v['title']
             books.setdefault(bid, []).append(entry)
-    order = {'doc': 0, 'xmind': 1, 'mm': 2, 'wx': 3}
-    for bid in books: books[bid].sort(key=lambda e: order[e['kind']])
+    korder = {'xmind': 0, 'doc': 1, 'mm': 2, 'wx': 3}   # 有 XMind 的书默认显示 XMind（用户要求，更好读）
+    for bid in books: books[bid].sort(key=lambda e: korder[e['kind']])   # sort 稳定，同类保持原顺序
     out = {'meta': {
         'generatedBy': 'src/importers/import_book_notes.py',
         'legend': '保留我当年在文档/XMind 里的加粗、字色、底色；我的批注与举例统一显示为「批注蓝」底色（各文档我当年用的颜色不同：P1 深蓝、P2/K 系列青色、XMind 按各图的颜色；微信读书里的「发表想法」、思维导图里的 [方括号] 也算我的批注）。',
-        'sources': [{k: s.get(k) for k in ('id', 'kind', 'label', 'driveId', 'mine')} for s in SOURCES]},
+        'sources': [{k: s.get(k) for k in ('id', 'kind', 'label', 'driveId', 'mine')} for s in SOURCES] + xm_sources},
         'books': books}
     p = os.path.join(ROOT, 'data', 'book-notes.json')
     json.dump(out, open(p, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))

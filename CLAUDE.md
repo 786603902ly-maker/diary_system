@@ -34,10 +34,13 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
   历史回溯带日期 → 网页补充案例 → 原话）。`matchCasesToDoc()` 把和文档历史回溯重复的网页案例合并显示。
 - **读书笔记 Tab**（`data-tab="notes"`，真源 `data/book-notes.json`）：`src/importers/import_book_notes.py`
   从 5 个读书笔记文档（P1/P2/K1/K2/K3，按 h1「##书名：」切书，顺序 = `books[]` b-001…b-040）、
-  4 个 .xmind、2 个 .md 思维导图、3 个微信读书导出生成。保留原加粗/颜色/底色；**我的批注**按各来源当年用的
+  Drive mindcharts 文件夹（`1gziBtAyCYrUsfpjRh07OV0EnvpaSYu5Q`）里全部 35 个读书 .xmind（文件名→bookId 见
+  `XMIND_BOOKS`；有 XMind 的书默认显示 XMind；只有 XMind 的 5 本书 b-048…b-052 `status:"notes-only"`）、2 个 .md 思维导图、3 个微信读书导出生成。保留原加粗/颜色/底色；**我的批注**按各来源当年用的
   颜色（`SOURCES[].mine`）、`[方括号]`、微信读书「发表想法」识别，统一渲染成蓝底蓝字；mine=2 是没上色、
   按"比如我…"句式推测的（虚线）。重新导入：Drive 下载各文档为 text/html、xmind 解压成 `<dir>/<name>/content.json`，
-  再跑 `python3 src/importers/import_book_notes.py --html-dir … --xmind-dir … --mm-dir …`。
+  xmind 下载后各解压到 `<xmind-dir>/<driveFileId>/`，并写 `<xmind-dir>/index.json`（`{driveFileId: 文件名}`），
+  再跑 `python3 src/importers/import_book_notes.py --html-dir … --xmind-dir … --mm-dir …`。XMind 里“我的批注”：
+  有图例节点（我的个人想法/我个人想到的例子）的按图例颜色，其余按句子（第一人称/联系别的书）判断。
 - **普世概念三层**：概念（`concepts[]`）← 跨书连接（`crossLinks[]`，归属只记在 `concept.crossLinkRefs`）←
   读书思维库条目。概念卡展开能看到它的连接；底部总表每组标"归入哪条概念"，没归入的排最后
   （目前 3 组：XL-05/XL-12/XL-15，等出现第三本同类书再升级成概念，不硬塞）。

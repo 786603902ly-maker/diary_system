@@ -667,6 +667,46 @@
       "docSource": "只有书籍总结（读书思维库先收了 1 条核心）",
       "status": "in-progress",
       "discipline": "医学"
+    },
+    {
+      "id": "b-048",
+      "title": "于丹读《论语》",
+      "author": "于丹",
+      "docSource": "mindcharts 里只有 XMind 思维导图（还没拆进读书思维库）",
+      "status": "notes-only",
+      "discipline": "哲学文学"
+    },
+    {
+      "id": "b-049",
+      "title": "亲密关系",
+      "author": "",
+      "docSource": "mindcharts 里只有 XMind 思维导图（还没拆进读书思维库）",
+      "status": "notes-only",
+      "discipline": "心理"
+    },
+    {
+      "id": "b-050",
+      "title": "美国儿科学会育儿百科",
+      "author": "美国儿科学会",
+      "docSource": "mindcharts 里只有 XMind 思维导图（还没拆进读书思维库）",
+      "status": "notes-only",
+      "discipline": "育儿家庭"
+    },
+    {
+      "id": "b-051",
+      "title": "自控力",
+      "author": "凯利·麦格尼格尔",
+      "docSource": "mindcharts 里只有 XMind 思维导图（还没拆进读书思维库）",
+      "status": "notes-only",
+      "discipline": "心理"
+    },
+    {
+      "id": "b-052",
+      "title": "读者",
+      "author": "梁文道",
+      "docSource": "mindcharts 里只有 XMind 思维导图（还没拆进读书思维库）",
+      "status": "notes-only",
+      "discipline": "哲学文学"
     }
   ],
   "library": [
