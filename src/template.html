@@ -411,6 +411,7 @@
   .book-status.in-progress{background:var(--star);}
   .book-status.notes-only{background:#7da0db;}
   .rl-wrap{overflow-x:auto;}
+  .doc-items li.old{opacity:.72;}
   .rl-table{border-collapse:collapse;font-size:12.5px;min-width:760px;width:100%;}
   .rl-table th,.rl-table td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left;}
   .rl-table th{background:var(--bg-sunken);font-weight:600;font-size:12px;}
@@ -928,7 +929,7 @@
     for(var i = 0; i < secs.length; i++) if(secs[i].label === label) return secs[i];
     return null;
   }
-  function useDocCore(p){ return !!docSec(p, DOC_CORE) && p.corePrimary !== 'web'; }
+  function useDocCore(p){ return !!docSec(p, DOC_CORE); }
   function docSecInlineHTML(sec){
     // 卡片预览用：段落 + 子项拼成一段
     var h = sec.html || '';
@@ -972,48 +973,62 @@
       return '<li class="lv' + Math.min(3, it.lv || 0) + (isHist ? ' hist' : '') + '">' + it.h + ctx + '</li>';
     }).join('') + '</ul>';
   }
+  // 原文历史回溯 + 网页上补的案例 → 一条按日期排序的列表（没日期的原文条目跟着前一条走）
+  function normDate(d){
+    var m = String(d || '').match(/(\d{4})(?:[\/\-.](\d{1,2}))?(?:[\/\-.](\d{1,2}))?/);
+    if(!m) return '';
+    return m[1] + '-' + ('0' + (m[2] || '0')).slice(-2) + '-' + ('0' + (m[3] || '0')).slice(-2);
+  }
+  function mergedHistory(p, docHist, mc, extra){
+    var list = [], last = '';
+    ((docHist && docHist.items) || []).forEach(function(it, ii){
+      var k = normDate(it.date) || normDate(stripHTML(it.h).slice(0, 40)) || last; last = k;
+      var ci = mc.ctxFor[ii];
+      var ctx = (ci !== undefined) ? ctxToggleHTML(p.id + '::case::' + ci + '::ctx', p.cases[ci].context) : '';
+      list.push({k: k, n: list.length, html: '<li class="lv' + Math.min(3, it.lv || 0) + ' hist">' + it.h + ctx + '</li>'});
+    });
+    extra.forEach(function(o){
+      var key = p.id + '::case::' + o.i;
+      list.push({k: normDate(o.c.date), n: list.length, html: '<li class="lv0 hist' + (o.c.era === 'root' ? ' old' : '') + '"><b>(' + esc(o.c.date || '') + ')</b>\u00a0<span class="editable" data-key="' + key + '">' + fieldHTML(key, o.c.text) + '</span>' +
+        ctxToggleHTML(key + '::ctx', o.c.context) + '</li>'});
+    });
+    list.sort(function(a, b){ return (a.k || '0') < (b.k || '0') ? -1 : (a.k || '0') > (b.k || '0') ? 1 : a.n - b.n; });
+    return list;
+  }
   function pcardDetailHTML(p){
     var quotes = p.quotes || [];
     var cases = p.cases || [];
     var docCore = docSec(p, DOC_CORE), docAct = docSec(p, DOC_ACTION), docHist = docSec(p, DOC_HIST);
     var mc = matchCasesToDoc(p);
     var extra = cases.map(function(c, i){ return {c: c, i: i}; }).filter(function(o){ return !mc.matched[o.i]; });
-    var recentCases = extra.filter(function(o){ return o.c.era !== 'root'; });
-    var rootCases = extra.filter(function(o){ return o.c.era === 'root'; });
     var quotesHTML = quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
-    var recentHTML = recentCases.map(function(o){ return caseItemHTML(p, o, true); }).join('');
-    var rootHTML = rootCases.map(function(o){ return caseItemHTML(p, o, false); }).join('');
-    var rootOpen = !!state.showRootFor[p.id];
     var coreKey = p.id + '::core';
     var actionKey = p.id + '::action';
     var html = '<div class="pcard-body">';
-    if(useDocCore(p)){
-      html += '<div class="core rich editable" data-key="' + coreKey + '">' + richHTML(coreKey, docCore.html || docSecInlineHTML(docCore), p.core) + '</div>' +
-        (docCore.html ? docItemsHTML(p, docCore.items) : '');
+    // 解析 / 行动指南 / 历史回溯各只出现一次：原文和网页补充已在数据里合并成一份（2026-12-19 用户要求）
+    if(docCore){
+      html += (docCore.html ? '<div class="core rich editable" data-key="' + coreKey + '">' + richHTML(coreKey, docCore.html, p.core) + '</div>' : '') +
+        docItemsHTML(p, docCore.items);
     } else {
       html += '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, p.core) + '</div>';
-      if(docCore) html += '<div class="doc-orig rich"><b>📄 思维库原文　</b>' + docSecInlineHTML(docCore) + '</div>';
     }
-    if(docAct && p.corePrimary !== 'web'){
-      html += '<div class="action rich"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + richHTML(actionKey, docAct.html, p.action) + '</span>' +
+    if(docAct){
+      html += '<div class="action rich"><b>行动指南</b>' + (docAct.html ? '<span class="editable" data-key="' + actionKey + '">' + richHTML(actionKey, docAct.html, p.action) + '</span>' : '') +
         docItemsHTML(p, docAct.items) + '</div>';
-    } else {
-      if(p.action) html += '<div class="action"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + fieldHTML(actionKey, p.action) + '</span></div>';
-      if(docAct) html += '<div class="doc-orig rich"><b>📄 原文行动指南　</b>' + docSecInlineHTML(docAct) + '</div>';
+    } else if(p.action){
+      html += '<div class="action"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + fieldHTML(actionKey, p.action) + '</span></div>';
     }
     ((p.doc && p.doc.sections) || []).forEach(function(sec){
       if(sec.label === DOC_CORE || sec.label === DOC_ACTION || sec.label === DOC_HIST) return;
       html += '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') +
         (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>';
     });
-    if(docHist && docHist.items.length){
-      html += '<div class="section-label">⏳ 历史回溯（' + docHist.items.length + ' 条）</div>' +
-        (docHist.html ? '<div class="rich">' + docHist.html + '</div>' : '') + docItemsHTML(p, docHist.items, true, mc.ctxFor);
+    var histList = mergedHistory(p, docHist, mc, extra);
+    if(histList.length){
+      html += '<div class="section-label">⏳ 历史回溯（' + histList.length + ' 条）</div>' +
+        (docHist && docHist.html ? '<div class="rich">' + docHist.html + '</div>' : '') +
+        '<ul class="doc-items rich">' + histList.map(function(e){ return e.html; }).join('') + '</ul>';
     }
-    if(recentHTML) html += '<div class="section-label">📎 ' + (docHist ? '补充案例（网页上新增）' : '案例') + '</div>' + recentHTML;
-    if(rootHTML) html += '<div class="section-label">🕰 历史根系（旧年，' + rootCases.length + ' 条）</div>' +
-        '<button class="root-toggle" data-id="' + p.id + '">' + (rootOpen ? '收起旧年案例 ▲' : '展开旧年案例 ▼') + '</button>' +
-        '<div class="root-cases' + (rootOpen ? ' open' : '') + '">' + rootHTML + '</div>';
     (p.docMerged || []).forEach(function(d){
       html += '<details class="cm-merged"><summary>📄 合并前的原文条目 ' + esc(d.id) + '：' + esc(d.title) + '</summary>' +
         d.sections.map(function(sec){ return '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') + (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>'; }).join('') +
@@ -1034,7 +1049,8 @@
       : (isRecentEnough(p) ? '<span class="b-recent" title="近3–4年"></span>' : '');
     var hist = docSec(p, DOC_HIST);
     var nHist = (hist ? hist.items.length : 0);
-    var nMore = nHist + (p.cases || []).length ? (nHist || (p.cases || []).length) : 0;
+    var mcc = matchCasesToDoc(p);
+    var nMore = nHist + (p.cases || []).filter(function(c, i){ return !mcc.matched[i]; }).length;
     return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + p.id + '">' +
       '<div class="pcard-head" data-id="' + p.id + '" tabindex="0">' +
         '<button class="star-btn" data-id="' + p.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +

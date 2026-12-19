@@ -28,10 +28,14 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 - **思维库 = 「00日记思维库2026」全文**（Drive `1EysVAz3eYR52jkqShY2uPz-DH80T0C6GCHd7CF1MGbI`）。
   `src/importers/import_siweiku.py` 把文档 HTML 导出解析成每条 principle 的 `doc` 字段
   （`sections[]`：原始深度解析 / 行动指南 / ⏳ 历史回溯 / 其它；带加粗、颜色、下划线、高亮，`items[].date`
-  是历史回溯的日期）。被合并的条目写进合并目标的 `docMerged`。`corePrimary:"web"` 的 15 条是 Claude
-  重写过的，网页 core 为主、文档原文放在「📄 思维库原文」里。网页卡片：网格紧凑排列，卡片头直接显示
-  关键词 + 标题 + 解析前几行 + "行动指南 · ⏳N 个案例"，点一下原地展开全部（解析 → 行动指南 →
-  历史回溯带日期 → 网页补充案例 → 原话）。`matchCasesToDoc()` 把和文档历史回溯重复的网页案例合并显示。
+  是历史回溯的日期）。被合并的条目写进合并目标的 `docMerged`。
+  **2026-12-19 第四轮（用户要求去重）**：网页版和原文已合成一份——每条卡片只有一个解析、一个行动指南、
+  一个按日期排序的 ⏳ 历史回溯（文档历史 + 网页 cases/root 案例合并，旧年案例半透明）。原 15 条
+  `corePrimary:"web"` 的 web 改写已逐条融进 `doc` 并删掉该字段（重点仍用红字/加粗标注）；文档里
+  `!!重点!!` 已转红字加粗。**以后改思维库内容直接改 `doc.sections`，不要再加平行的网页版**；
+  ⚠️ 重跑 `import_siweiku.py` 会覆盖这些合并，重跑前先备份/比对。网页卡片：网格紧凑排列，卡片头显示
+  关键词 + 标题 + 解析前几行 + "行动指南 · ⏳N 个案例"，点一下原地展开（解析 → 行动指南 → 历史回溯 → 原话）。
+  `matchCasesToDoc()` 去掉和文档历史回溯重复的网页案例。
 - **读书笔记 Tab**（`data-tab="notes"`，真源 `data/book-notes.json`）：`src/importers/import_book_notes.py`
   从 5 个读书笔记文档（P1/P2/K1/K2/K3，按 h1「##书名：」切书，顺序 = `books[]` b-001…b-040）、
   Drive mindcharts 文件夹（`1gziBtAyCYrUsfpjRh07OV0EnvpaSYu5Q`）里全部 35 个读书 .xmind（文件名→bookId 见
