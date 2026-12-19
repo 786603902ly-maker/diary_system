@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MIND_OS_FILE = ROOT / "data" / "mind-os.json"
 BOOK_OS_FILE = ROOT / "data" / "book-os.json"
 SUMMARIES_FILE = ROOT / "data" / "book-summaries.json"
+NOTES_FILE = ROOT / "data" / "book-notes.json"
 TEMPLATE_FILE = ROOT / "src" / "template.html"
 PWA_DIR = ROOT / "src" / "pwa"
 OUT_FILE = ROOT / "index.html"
@@ -62,11 +63,13 @@ def main():
     mind_os = json.loads(MIND_OS_FILE.read_text(encoding="utf-8"))
     book_os = json.loads(BOOK_OS_FILE.read_text(encoding="utf-8"))
     summaries = json.loads(SUMMARIES_FILE.read_text(encoding="utf-8"))
+    notes = json.loads(NOTES_FILE.read_text(encoding="utf-8"))
     template = TEMPLATE_FILE.read_text(encoding="utf-8")
 
     out = template.replace("__MIND_OS_DATA__", inline_json(mind_os))
     out = out.replace("__BOOK_OS_DATA__", inline_json(book_os))
     out = out.replace("__BOOK_SUMMARIES_DATA__", inline_json(summaries))
+    out = out.replace("__BOOK_NOTES_DATA__", inline_json(notes))
     OUT_FILE.write_text(out, encoding="utf-8")
     build_site(out)
 

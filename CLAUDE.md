@@ -20,6 +20,62 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 稀释，完整细节在时间线的"健康追踪"分类里看。完整规则见 `UPDATE.md` 的"「时间线记录」Tab"
 一节。
 
+## 2026-12-19 第二轮：一站式管理 + 新日记更新流程（先读）
+
+**网页是主版本，Drive 原始资料是底稿，两边都要保住。** 用户以后在网页上维护思维库，但随时可能要导出
+日记/笔记/思维库，所以原始资料不能丢、导入脚本要能重跑。
+
+- **思维库 = 「00日记思维库2026」全文**（Drive `1EysVAz3eYR52jkqShY2uPz-DH80T0C6GCHd7CF1MGbI`）。
+  `src/importers/import_siweiku.py` 把文档 HTML 导出解析成每条 principle 的 `doc` 字段
+  （`sections[]`：原始深度解析 / 行动指南 / ⏳ 历史回溯 / 其它；带加粗、颜色、下划线、高亮，`items[].date`
+  是历史回溯的日期）。被合并的条目写进合并目标的 `docMerged`。`corePrimary:"web"` 的 15 条是 Claude
+  重写过的，网页 core 为主、文档原文放在「📄 思维库原文」里。网页卡片：网格紧凑排列，卡片头直接显示
+  关键词 + 标题 + 解析前几行 + "行动指南 · ⏳N 个案例"，点一下原地展开全部（解析 → 行动指南 →
+  历史回溯带日期 → 网页补充案例 → 原话）。`matchCasesToDoc()` 把和文档历史回溯重复的网页案例合并显示。
+- **读书笔记 Tab**（`data-tab="notes"`，真源 `data/book-notes.json`）：`src/importers/import_book_notes.py`
+  从 5 个读书笔记文档（P1/P2/K1/K2/K3，按 h1「##书名：」切书，顺序 = `books[]` b-001…b-040）、
+  Drive mindcharts 文件夹（`1gziBtAyCYrUsfpjRh07OV0EnvpaSYu5Q`）里全部 35 个读书 .xmind（文件名→bookId 见
+  `XMIND_BOOKS`；有 XMind 的书默认显示 XMind；只有 XMind 的 5 本书 b-048…b-052 `status:"notes-only"`）、2 个 .md 思维导图、3 个微信读书导出生成。保留原加粗/颜色/底色；**我的批注**按各来源当年用的
+  颜色（`SOURCES[].mine`）、`[方括号]`、微信读书「发表想法」识别，统一渲染成蓝底蓝字；mine=2 是没上色、
+  按"比如我…"句式推测的（虚线）。重新导入：Drive 下载各文档为 text/html、xmind 解压成 `<dir>/<name>/content.json`，
+  xmind 下载后各解压到 `<xmind-dir>/<driveFileId>/`，并写 `<xmind-dir>/index.json`（`{driveFileId: 文件名}`），
+  再跑 `python3 src/importers/import_book_notes.py --html-dir … --xmind-dir … --mm-dir …`。XMind 里“我的批注”：
+  有图例节点（我的个人想法/我个人想到的例子）的按图例颜色，其余按句子（第一人称/联系别的书）判断。
+- **2026-12-19 第三轮自查补漏**（读书笔记 Tab 新增 3 种来源，导入脚本同一个）：`single`（Master_All books notes 里比
+  P/K 多内容的单本文档，目前只有《使女的故事》》= 使女+《证言》+刘慈欣短篇，SINGLE_DOCS）、`diary`（年度日记文档里的读后感，
+  DIARY_REVIEWS，📔）、`kindle`（Kindle My Clippings 2016–2017，📕，`--kindle` 参数，原件副本在
+  `/mnt/project-files/mindos-rework/raw/clippings.txt`）、`card`（DSLDR v1/v2 每日 Mind Card，挂伪书目 `x-mindcard`，
+  `meta.extraBooks`，🧩）。新增书 b-053…b-058（notes-only）。书籍索引底部渲染 `book-os.json` 的 `readingList`
+  （Drive「0阅读清单」原表）。日记侧：情绪低落全记录 → `MAS-B-110`；年度文档里漏掉的健康/生活条目已补。
+  Master_All books notes 其余单本文档、3 历史、Archive 思维库旧版本、2022–2025 merged.md 已逐份比对，内容和现有来源重复，不再导入。
+- **普世概念三层**：概念（`concepts[]`）← 跨书连接（`crossLinks[]`，归属只记在 `concept.crossLinkRefs`）←
+  读书思维库条目。概念卡展开能看到它的连接；底部总表每组标"归入哪条概念"，没归入的排最后
+  （目前 3 组：XL-05/XL-12/XL-15，等出现第三本同类书再升级成概念，不硬塞）。
+
+### 新日记更新流程（用户唤醒时照做）
+
+1. 用户把新日记写进 Drive「002025年日记part2 &2026」（`16WGOBHkkgbbfKBU9WK9ALiCkz6SAM26J7GVuDjNJA3U`），
+   然后在对话里说一声。Drive 没有自动同步，不要自己去建 webhook。
+2. **找出新日记**：下载该文档（text/html），按日期标题切篇，和 `mind-os.json` 里已有的
+   `quotes[]/cases[]/lifeRecords[]/healthLog[]` 日期 + `meta.lastDiaryDate`（没有就取这些日期的最大值）比对，
+   晚于它的、或同一天但内容没收过的算新日记。先把"识别出的新日记清单（日期+标题）"告诉用户。
+3. **思维库**（逐段分析，每个独立感悟/观点和现有思维库比对，三类处理，用户原话定的规则）：
+   - **查重与归纳**：已有相同或高度相似的原则 → 指出原条目，把今天的具体案例补进它的
+     `doc` ⏳ 历史回溯（或 `cases[]`），案例首行标 `[Case Update: YYYY/MM/DD]`（日期取日记大标题/开头）。
+   - **创新**：思维库里没有 → 照现有格式起草全新原则（关键词/标题/原始深度解析/行动指南/历史回溯），
+     标题首行标 `[New: YYYY/MM/DD]`，用 mind-os-classifier 的四象限十二子类定 ID（子类最大号 +10）。
+   - **升级**：对旧原则有修正、维度升级或补充 → 指明旧原则，输出融合新感悟 + 新案例的升级版，
+     标题首行同样标 `[New: YYYY/MM/DD]`；旧版本原文留在 `doc` 里不删。
+   - 补充约定：健康类流水账进 `healthLog[]`，不进思维库；新写的文字不写同事真名（用上级/同事/客户高管）；
+     保留原句和具体例子，只做轻度精炼；"逻辑连接自查"说不清 A 为什么导致 B 就不写。
+4. **原话集**：每篇新日记里能独立成立的原话进对应 principle 的 `quotes[]`（带 date，原文照抄）。
+5. **时间线记录**：生活片段进 `lifeRecords[]`，健康进 `healthLog[]`；思维库的 quotes/cases 会自动按日期并进时间线。
+6. 构建、Playwright 冒烟、更新 Artifact 同一链接、`bash src/deploy_pages.sh`、提交推送；回复用户
+   "新日记 N 篇 → 补案例 a 条 / 新原则 b 条 / 升级 c 条 / 原话 d 条 / 时间线 e 条"，列出每条 ID。
+7. **同步与导出**：网页里的编辑只存在浏览器 localStorage。用户想让改动进入真源，就在对话里说，
+   Claude 改 JSON。`data/*.json` 是完整可导出的版本；以后要导出成 Markdown/Docx 时从 JSON 生成，
+   不要从网页抓。Drive 原始文档不回写（Drive 连接器改不了用户自建的文件），作为底稿保留。
+
 ## 2026-12-19 改版：「普世概念」取代普世智金字塔（先读这一节，下面旧描述以此为准）
 
 - **普世概念 Tab**（`data-tab="graph"`，原「关联图谱」）：真源是 `book-os.json` 的 `concepts[]`
@@ -167,6 +223,8 @@ data/book-os.json          ← 读书真源：同一套四象限骨架 + threads
                               + crossLinks（跨书连接的唯一真源，library[] 条目上不再存
                               relatedIds，见"已经走过的迭代"第 11 条）
 data/book-os-progress.json ← 42 天学习法的跨会话进度（上次 Day 几/有没有悬挂问题）
+data/book-notes.json       ← 「读书笔记」Tab 真源（import_book_notes.py 生成）
+src/importers/             ← gdoc_html.py（Docs HTML→带格式块）/ import_siweiku.py / import_book_notes.py
 data/book-summaries.json   ← 「书籍总结」Tab 真源（OneNote 原排版 + Claude 代写行，见上文）
 src/import_onenote_summary.py ← 把 OneNote 导出的 .mht 转成 book-summaries.json
 src/template.html          ← 唯一的页面模板，同时渲染两套数据（HTML/CSS/JS，
