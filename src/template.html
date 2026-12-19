@@ -1,4 +1,5 @@
 <title>个人知识宇宙 · Mind OS · Book OS</title>
+<meta name="claude:search" content="个人知识库网页：日记思维库、原话集和时间线，加上读书总结、跨书普世概念地图、读书思维库卡片和书籍索引。按四象限分类，卡片原地展开，可搜索、标星和高亮。类似个人第二大脑或读书笔记百科。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root{
@@ -248,6 +249,26 @@
   .g-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
   .g-legend-item{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--ink-soft);}
   .g-legend-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .cm-edge{fill:none;stroke-width:1.6;stroke-opacity:.55;}
+  .cm-edge:hover{stroke-opacity:1;stroke-width:3;}
+  .cm-node circle{stroke:var(--bg-elev);stroke-width:2px;}
+  .cm-node:hover circle{stroke:var(--ink);}
+  .cm-n{font-size:10px;font-weight:700;fill:var(--bg-elev);pointer-events:none;}
+  .cm-label{font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+  .cm-quad{font-size:15px;font-weight:700;}
+  .cm-legend-line{display:inline-block;width:18px;border-top:2.5px solid;}
+  .cm-legend-line.dashed{border-top-style:dashed;}
+  .cm-disc,.cm-xl,.cm-merged{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:14px 0;}
+  .cm-merged{margin:12px 0 0;background:transparent;}
+  .cm-disc summary,.cm-xl summary,.cm-merged summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--accent-ink);}
+  .cm-disc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed var(--line);}
+  .cm-disc-row:first-of-type{border-top:none;margin-top:8px;}
+  .cm-disc-name{font-size:.78rem;font-weight:700;min-width:5.5em;color:var(--ink-soft);}
+  .cm-discs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+  .cm-disc-tag{font-size:.64rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;}
+  .cm-rel{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .cm-rel-text{flex-basis:100%;font-size:.82rem;color:var(--ink-soft);line-height:1.6;}
+  @media (max-width:640px){ .cm-map{display:none;} .cm-map + .g-legend, .cm-map + .g-legend + .graph-hint{display:none;} }
   .graph-hint{font-size:.76rem;color:var(--ink-faint);margin-top:8px;}
   .cross-group{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm);}
   .cross-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;}
@@ -389,9 +410,8 @@
         <div class="tab-divider"></div>
         <div class="tab-group">
           <button class="tab" data-tab="summary">书籍总结</button>
-          <button class="tab" data-tab="pyramid">普世智金字塔</button>
+          <button class="tab" data-tab="graph">普世概念</button>
           <button class="tab" data-tab="library">读书思维库</button>
-          <button class="tab" data-tab="graph">关联图谱</button>
           <button class="tab" data-tab="books">书籍索引</button>
         </div>
       </div>
@@ -437,7 +457,7 @@
   var DATA = JSON.parse(document.getElementById('mind-os-data').textContent);
   var BOOKS = JSON.parse(document.getElementById('book-os-data').textContent);
   var SUMMARIES = JSON.parse(document.getElementById('book-summaries-data').textContent);
-  var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', pyramid:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
+  var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
   var TIMELINE_START = DATA.meta.timelineStart || '2017-09-25';
   var state = { tab:'kb', search:'', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
 
@@ -696,6 +716,26 @@
   function bookById(id){ return BOOKS.books.find(function(b){ return b.id === id; }); }
   function threadById(id){ return BOOKS.threads.find(function(t){ return t.id === id; }); }
   function libById(id){ return (BOOKS.library || []).find(function(e){ return e.id === id; }); }
+  function conceptById(id){ return (BOOKS.concepts || []).find(function(c){ return c.id === id; }); }
+  // 旧的普世智金字塔 UT-* 已合并进普世概念（mergedFrom），旧链接/书签自动落到对应概念上
+  function resolveConceptId(id){
+    if(conceptById(id)) return id;
+    var c = (BOOKS.concepts || []).find(function(c){ return (c.mergedFrom || []).indexOf(id) !== -1; });
+    return c ? c.id : null;
+  }
+  function conceptsOfLib(libId){
+    return (BOOKS.concepts || []).filter(function(c){ return (c.members || []).indexOf(libId) !== -1; });
+  }
+  function conceptsOfBook(bookId){
+    return (BOOKS.concepts || []).filter(function(c){
+      return (c.members || []).some(function(m){ var e = libById(m); return e && e.book === bookId; });
+    });
+  }
+  function conceptBooks(c){
+    var out = [];
+    (c.members || []).forEach(function(m){ var e = libById(m); if(e && out.indexOf(e.book) === -1) out.push(e.book); });
+    return out;
+  }
   function principlesOf(qid, scid){
     return DATA.principles.filter(function(p){ return p.quadrant === qid && (!scid || p.subcat === scid); });
   }
@@ -777,7 +817,8 @@
     var refs = p.bookRefs || [];
     if(!refs.length) return '';
     var chips = refs.map(function(ref){
-      return '<span class="chip-jump" data-jump-pyramid="' + ref + '">📚 读书宇宙 ' + esc(ref) + ' →</span>';
+      var cid = resolveConceptId(ref), c = cid && conceptById(cid);
+      return '<span class="chip-jump" data-jump-concept="' + (cid || ref) + '">🌍 普世概念 · ' + esc(c ? c.keyword : ref) + ' →</span>';
     }).join('');
     return '<div class="link-chips">' + chips + '</div>';
   }
@@ -922,6 +963,9 @@
     var chips = '';
     var b = bookById(e.book);
     if(b) chips += '<span class="chip-book" data-jump-books>📖 ' + esc(b.title) + '</span>';
+    conceptsOfLib(e.id).forEach(function(c){
+      chips += '<span class="chip-jump" data-jump-concept="' + c.id + '" title="' + esc(c.title) + '">🌍 ' + esc(c.keyword) + ' →</span>';
+    });
     var seen = {};
     (libAdjacency()[e.id] || []).forEach(function(xl){
       var meta = XL_TYPE_META[xl.type] || { emoji: '🔗' };
@@ -1172,22 +1216,6 @@
     main.innerHTML = legendHTML + timelineHTML;
   }
 
-  // ---------- render: pyramid tab ----------
-  function renderPyramid(){
-    var q = state.search.toLowerCase();
-    var html = '';
-    BOOKS.quadrants.forEach(function(quad){
-      var quadHTML = '';
-      quad.subcats.forEach(function(sc){
-        var list = filteredTruths(quad.id, sc.id, q);
-        if(!list.length) return;
-        quadHTML += sectionForSubcat(quad, sc, list, truthCardHTML);
-      });
-      if(quadHTML) html += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
-    });
-    main.innerHTML = html || '<div class="empty-hint">这里还没有收录的普世智条目，或没有匹配结果。随着新一天的 Mind Card 融入，这里会持续增多。</div>';
-  }
-
   // ---------- render: library tab ----------
   function renderLibrary(){
     var q = state.search.toLowerCase();
@@ -1204,71 +1232,176 @@
     main.innerHTML = html || '<div class="empty-hint">读书思维库还没有收录条目，或没有匹配结果。</div>';
   }
 
-  // ---------- render: graph tab (two modes: 思维库全景 comprehensive map, 金字塔主线 thread constellation) ----------
-  function graphModeSwitchHTML(){
-    return '<div class="controls" style="margin:0 0 12px;">' +
-      '<button class="tab' + (state.graphMode==='library'?' active':'') + '" data-graph-mode="library" style="background:' + (state.graphMode==='library'?'var(--bg-elev)':'transparent') + '">思维库全景</button>' +
-      '<button class="tab' + (state.graphMode==='thread'?' active':'') + '" data-graph-mode="thread" style="background:' + (state.graphMode==='thread'?'var(--bg-elev)':'transparent') + '">金字塔主线</button>' +
-      '</div>';
+  // ---------- render: 普世概念 tab (data-tab="graph") ----------
+  // BOOKS.concepts[] = 跨书、跨学科的同一条规律（law + why + members），BOOKS.conceptLinks[] =
+  // 规律之间的关系（同样要写明 rel：为什么 A 和 B 有这个关系）。上方"规律地图"节点=一条概念，
+  // 节点大小=涉及几本书；下方是可原地展开的概念卡片 + 按学科索引 + 原有的跨书连接组（crossLinks）。
+  var XL_EDGE_COLOR = { isomorphism:'var(--quad-inw)', convergence:'var(--quad-mas)', instance:'var(--ink-faint)',
+    chain:'var(--quad-leg)', tension:'var(--quad-deo)', complement:'var(--accent)' };
+  function conceptMatchesSearch(c, q){
+    if(matchText(effectiveText(c.id + '::keyword', c.keyword), q)) return true;
+    if(matchText(effectiveText(c.id + '::title', c.title), q)) return true;
+    if(matchText(effectiveText(c.id + '::law', c.law), q)) return true;
+    if(matchText(effectiveText(c.id + '::why', c.why), q)) return true;
+    if(matchText(effectiveText(c.id + '::mine', c.mine || ''), q)) return true;
+    if((c.disciplines || []).some(function(d){ return matchText(d.toLowerCase(), q); })) return true;
+    return conceptBooks(c).some(function(bid){ var b = bookById(bid); return b && matchText(b.title.toLowerCase(), q); });
   }
-  function renderLibraryGraph(){
-    var entries = BOOKS.library || [];
-    if(!entries.length){ main.innerHTML = graphModeSwitchHTML() + '<div class="empty-hint">读书思维库还没有条目可视化。</div>'; return; }
+  function filteredConcepts(q){
+    return (BOOKS.concepts || []).filter(function(c){
+      if(state.starOnly && !isStarred(c.id)) return false;
+      return !q || conceptMatchesSearch(c, q);
+    });
+  }
+  function conceptLinksOf(id){
+    return (BOOKS.conceptLinks || []).filter(function(l){ return l.source === id || l.target === id; });
+  }
+  function conceptMapSVG(list){
     var quadOrder = ['MAS','INW','DEO','LEG'];
-    var byQuad = {MAS:[],INW:[],DEO:[],LEG:[]};
-    entries.forEach(function(e){ (byQuad[e.quadrant] = byQuad[e.quadrant] || []).push(e); });
-    var W = 900, H = 900, cx = W/2, cy = H/2;
-    var arcWidth = (Math.PI/2) * 0.82;
-    var pos = {};
-    quadOrder.forEach(function(qid, qi){
-      var list = byQuad[qid] || [];
-      var centerAngle = qi * (Math.PI/2) + Math.PI/4 - Math.PI/2; // start MAS at top, go clockwise
-      var ringCount = Math.min(4, Math.max(1, Math.ceil(list.length / 14)));
-      list.forEach(function(e, i){
-        var ring = i % ringCount;
-        var idxInRing = Math.floor(i / ringCount);
-        var perRing = Math.ceil(list.length / ringCount);
-        var a = (perRing > 1) ? (centerAngle - arcWidth/2 + (idxInRing/(perRing-1)) * arcWidth) : centerAngle;
-        var r = 140 + ring * 85;
-        pos[e.id] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
-      });
+    var ordered = [];
+    quadOrder.forEach(function(qid){ list.forEach(function(c){ if(c.quadrant === qid) ordered.push(c); }); });
+    var W = 860, H = 760, cx = W/2, cy = H/2 + 8, R = 245;
+    var gap = 0.5, slots = ordered.length + gap * quadOrder.length;
+    var pos = {}, k = 0, lastQ = null, quadAngles = {};
+    ordered.forEach(function(c){
+      if(c.quadrant !== lastQ){ k += gap; lastQ = c.quadrant; }
+      var a = -Math.PI/2 + (k / slots) * Math.PI * 2;
+      pos[c.id] = { x: cx + R*Math.cos(a), y: cy + R*Math.sin(a), a: a };
+      (quadAngles[c.quadrant] = quadAngles[c.quadrant] || []).push(a);
+      k += 1;
     });
-    var edgesSvg = '';
-    var drawnPairs = {};
-    (BOOKS.crossLinks || []).forEach(function(xl){
-      var m = xl.members;
-      for(var i = 0; i < m.length; i++){
-        for(var j = i + 1; j < m.length; j++){
-          var a = m[i], b = m[j];
-          if(!pos[a] || !pos[b]) continue;
-          var key = a < b ? a + '|' + b : b + '|' + a;
-          if(drawnPairs[key]) continue;
-          drawnPairs[key] = true;
-          var p1 = pos[a], p2 = pos[b];
-          edgesSvg += '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="var(--ink-faint)" stroke-width="0.8" stroke-opacity="0.35"/>';
-        }
-      }
+    var edges = '';
+    (BOOKS.conceptLinks || []).forEach(function(l){
+      var p1 = pos[l.source], p2 = pos[l.target];
+      if(!p1 || !p2) return;
+      var mx = (p1.x + p2.x)/2, my = (p1.y + p2.y)/2;
+      var qx = mx + (cx - mx) * 0.45, qy = my + (cy - my) * 0.45;
+      var meta = XL_TYPE_META[l.type] || { label: l.type };
+      var a = conceptById(l.source), b = conceptById(l.target);
+      edges += '<path class="cm-edge" d="M' + p1.x.toFixed(1) + ',' + p1.y.toFixed(1) + ' Q' + qx.toFixed(1) + ',' + qy.toFixed(1) + ' ' + p2.x.toFixed(1) + ',' + p2.y.toFixed(1) + '"' +
+        ' stroke="' + (XL_EDGE_COLOR[l.type] || 'var(--ink-faint)') + '"' + (l.type === 'tension' ? ' stroke-dasharray="5 4"' : '') + '>' +
+        '<title>' + esc(meta.label + '：' + (a ? a.keyword : l.source) + ' ↔ ' + (b ? b.keyword : l.target) + '\n' + l.rel) + '</title></path>';
     });
-    var nodesSvg = entries.map(function(e){
-      var p = pos[e.id];
-      if(!p) return '';
-      var qColor = 'var(--quad-' + e.quadrant.toLowerCase() + ')';
-      return '<g class="g-node" data-jump-library="' + e.id + '" transform="translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ')">' +
-        '<title>' + esc(e.title) + '</title>' +
-        '<circle r="4.5" fill="' + qColor + '"/>' +
+    var nodes = ordered.map(function(c){
+      var p = pos[c.id];
+      var n = conceptBooks(c).length;
+      var r = 8 + n * 2.2;
+      var lx = Math.cos(p.a) * (r + 8), ly = Math.sin(p.a) * (r + 8);
+      var anchor = Math.abs(Math.cos(p.a)) < 0.25 ? 'middle' : (Math.cos(p.a) > 0 ? 'start' : 'end');
+      var dy = Math.sin(p.a) > 0.6 ? 10 : (Math.sin(p.a) < -0.6 ? -2 : 4);
+      return '<g class="g-node cm-node" data-jump-concept="' + c.id + '" transform="translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ')">' +
+        '<title>' + esc(c.title + '（' + n + ' 本书 · ' + (c.disciplines || []).join(' / ') + '）') + '</title>' +
+        '<circle r="' + r.toFixed(1) + '" fill="var(--quad-' + c.quadrant.toLowerCase() + ')"/>' +
+        '<text class="cm-n" x="0" y="4" text-anchor="middle">' + n + '</text>' +
+        '<text class="cm-label" x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(c.keyword) + '</text>' +
         '</g>';
     }).join('');
-    var quadLabelsSvg = quadOrder.map(function(qid, qi){
-      var centerAngle = qi * (Math.PI/2) + Math.PI/4 - Math.PI/2;
-      var lx = cx + (140 + 4*85 + 30) * Math.cos(centerAngle), ly = cy + (140 + 4*85 + 30) * Math.sin(centerAngle);
+    var labels = quadOrder.map(function(qid){
+      var as = quadAngles[qid]; if(!as) return '';
+      var a = (as[0] + as[as.length-1]) / 2;
       var quad = BOOKS.quadrants.find(function(q){ return q.id === qid; });
-      var qColor = 'var(--quad-' + qid.toLowerCase() + ')';
-      return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" fill="' + qColor + '" font-size="15" font-weight="700">' + esc(quad ? quad.name : qid) + '</text>';
+      var lr = R + 78;
+      return '<text class="cm-quad" x="' + (cx + lr*Math.cos(a)).toFixed(1) + '" y="' + (cy + lr*Math.sin(a)).toFixed(1) + '" text-anchor="middle" fill="var(--quad-' + qid.toLowerCase() + ')">' + esc(quad ? quad.name : qid) + '</text>';
     }).join('');
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + edgesSvg + nodesSvg + quadLabelsSvg + '</svg>';
-    main.innerHTML = graphModeSwitchHTML() + '<div class="graph-wrap">' + svg + '</div>' +
-      '<div class="graph-hint">' + entries.length + ' 条读书思维库条目，按四象限分布；节点颜色=象限，连线=经过人工核实、写明"为什么"的跨书连接（悬停看标题，点击跳转到读书思维库对应卡片）。下面是这些连线对应的可读内容，每一组先给出共享的底层规律和成立的理由，再列出参与的条目，直接往下滑就能看，不用去点图上的点。</div>' +
-      crossBookGroupsHTML();
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + edges + nodes + labels + '</svg>';
+  }
+  function conceptLegendHTML(){
+    var used = {};
+    (BOOKS.conceptLinks || []).forEach(function(l){ used[l.type] = true; });
+    return '<div class="g-legend">' + Object.keys(used).map(function(t){
+      var meta = XL_TYPE_META[t] || { emoji:'🔗', label:t };
+      return '<div class="g-legend-item"><span class="cm-legend-line' + (t === 'tension' ? ' dashed' : '') + '" style="border-color:' + XL_EDGE_COLOR[t] + '"></span>' + meta.emoji + ' ' + esc(meta.label) + '</div>';
+    }).join('') + '</div>';
+  }
+  function disciplineIndexHTML(list){
+    var byD = {}, order = [];
+    list.forEach(function(c){ (c.disciplines || []).forEach(function(d){ if(!byD[d]){ byD[d] = []; order.push(d); } byD[d].push(c); }); });
+    order.sort(function(a, b){ return byD[b].length - byD[a].length; });
+    return '<details class="cm-disc"' + (window.innerWidth < 640 ? ' open' : '') + '><summary>🧭 按学科看：同一门学科里出现了哪些规律</summary>' +
+      order.map(function(d){
+        return '<div class="cm-disc-row"><span class="cm-disc-name">' + esc(d) + '</span>' +
+          byD[d].map(function(c){ return '<span class="chip-jump" data-jump-concept="' + c.id + '" style="border-left:3px solid var(--quad-' + c.quadrant.toLowerCase() + ')">' + esc(c.keyword) + '</span>'; }).join('') +
+          '</div>';
+      }).join('') + '</details>';
+  }
+  function conceptDetailHTML(c){
+    var lawKey = c.id + '::law', whyKey = c.id + '::why', mineKey = c.id + '::mine', useKey = c.id + '::use';
+    var members = (c.members || []).map(libById).filter(Boolean);
+    var links = conceptLinksOf(c.id).map(function(l){
+      var other = conceptById(l.source === c.id ? l.target : l.source);
+      if(!other) return '';
+      var meta = XL_TYPE_META[l.type] || { emoji:'🔗', label:l.type };
+      return '<div class="cm-rel"><span class="xl-type-badge xl-type-' + esc(l.type) + '">' + meta.emoji + ' ' + esc(meta.label) + '</span>' +
+        '<span class="chip-jump" data-jump-concept="' + other.id + '">' + esc(other.keyword) + ' →</span>' +
+        '<div class="cm-rel-text">' + esc(l.rel) + '</div></div>';
+    }).join('');
+    var kbChips = (c.mindOsRefs || []).map(function(ref){
+      var p = principleById(ref);
+      return '<span class="chip-jump" data-jump-kb="' + ref + '">🧠 ' + esc(p ? p.keyword : ref) + ' →</span>';
+    }).join('');
+    var merged = (c.mergedFrom || []).map(truthById).filter(Boolean).map(function(t){
+      return '<details class="cm-merged"><summary>🏛 原普世智金字塔卡片：' + esc(t.keyword) + '（已并入本概念）</summary>' + truthDetailHTML(t) + '</details>';
+    }).join('');
+    return '<div class="pcard-body">' +
+      '<div class="core editable" data-key="' + lawKey + '">' + fieldHTML(lawKey, c.law) + '</div>' +
+      '<div class="section-label">🔍 为什么说这些书在讲同一件事</div>' +
+      '<div class="xl-why editable" data-key="' + whyKey + '">' + fieldHTML(whyKey, c.why) + '</div>' +
+      (c.mine ? '<div class="action"><b>🙋 我的例子　</b><span class="editable" data-key="' + mineKey + '">' + fieldHTML(mineKey, c.mine) + '</span></div>' : '') +
+      (c.use ? '<div class="action"><b>🛠 怎么用　</b><span class="editable" data-key="' + useKey + '">' + fieldHTML(useKey, c.use) + '</span></div>' : '') +
+      '<div class="xl-members-label">📚 出现在这些书里（' + conceptBooks(c).length + ' 本 · ' + members.length + ' 条笔记，点击跳到读书思维库）</div>' +
+      members.map(groupMemberHTML).join('') +
+      (links ? '<div class="section-label">🔀 和其他规律的关系</div>' + links : '') +
+      (kbChips ? '<div class="section-label">🧠 我日记里的同一条规律</div><div class="link-chips">' + kbChips + '</div>' : '') +
+      merged +
+      '</div>';
+  }
+  function conceptCardHTML(c){
+    var starred = isStarred(c.id);
+    var expanded = !!state.expanded[c.id];
+    var n = conceptBooks(c).length;
+    return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + c.id + '">' +
+      '<div class="pcard-head" data-id="' + c.id + '" tabindex="0">' +
+        '<button class="star-btn" data-id="' + c.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +
+        '<div class="pcard-head-text">' +
+          '<div class="pc-kw editable" data-key="' + c.id + '::keyword">' + fieldHTML(c.id + '::keyword', c.keyword) + '</div>' +
+          '<div class="pc-title editable" data-key="' + c.id + '::title">' + fieldHTML(c.id + '::title', c.title) + '</div>' +
+          '<div class="cm-discs">' + (c.disciplines || []).map(function(d){ return '<span class="cm-disc-tag">' + esc(d) + '</span>'; }).join('') + '</div>' +
+        '</div>' +
+        '<div class="pc-meta">' +
+          '<span class="pc-books">📚 ' + n + ' 本</span>' +
+          '<span class="pc-id mono">' + c.id + '</span>' +
+          '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
+        '</div>' +
+      '</div>' +
+      (expanded ? conceptDetailHTML(c) : '') +
+      '</article>';
+  }
+  function renderGraph(){
+    var q = state.search.toLowerCase();
+    var all = BOOKS.concepts || [];
+    var list = filteredConcepts(q);
+    var html = '<div class="graph-hint" style="margin-top:0">' + all.length + ' 条普世概念：不同的书、不同学科在讲的同一条规律。' +
+      '每条都写明了为什么它们是同一件事，挂着出处笔记、我日记里的对应条目和例子。</div>';
+    if(!q && !state.starOnly){
+      html += '<div class="graph-wrap cm-map">' + conceptMapSVG(all) + '</div>' + conceptLegendHTML() +
+        '<div class="graph-hint">规律地图：节点 = 一条概念（颜色 = 象限，数字和大小 = 涉及几本书），连线 = 两条规律之间的关系，悬停看说明，点击节点展开下面的卡片。</div>';
+    }
+    html += disciplineIndexHTML(list);
+    var body = '';
+    BOOKS.quadrants.forEach(function(quad){
+      var quadHTML = '';
+      quad.subcats.forEach(function(sc){
+        var items = list.filter(function(c){ return c.quadrant === quad.id && c.subcat === sc.id; });
+        if(!items.length) return;
+        quadHTML += '<section class="subcat-section" id="uc-' + quad.id + '-' + sc.id + '">' +
+          '<h3 class="subcat-h"><span class="sc-name">' + esc(sc.name) + '</span><span class="sc-count mono">' + items.length + ' 条</span></h3>' +
+          '<div class="card-grid">' + items.map(conceptCardHTML).join('') + '</div></section>';
+      });
+      if(quadHTML) body += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
+    });
+    html += body || '<div class="empty-hint">没有匹配的普世概念。</div>';
+    html += '<details class="cm-xl"><summary>🔗 跨书连接组（' + (BOOKS.crossLinks || []).length + ' 组，两三本书之间的具体连接，是上面概念的素材）</summary>' + crossBookGroupsHTML() + '</details>';
+    main.innerHTML = html;
   }
 
   // ---------- cross-book connection groups: editorial, not inferred ----------
@@ -1335,60 +1468,6 @@
     html += groups.map(crossLinkCardHTML).join('');
     return html;
   }
-  function renderThreadGraph(){
-    var truths = BOOKS.universalTruths;
-    if(!truths.length){ main.innerHTML = graphModeSwitchHTML() + '<div class="empty-hint">还没有可视化的条目。</div>'; return; }
-    var buckets = {};
-    truths.forEach(function(t){
-      var tids = (t.threads && t.threads.length) ? t.threads : ['_unassigned'];
-      tids.forEach(function(tid){ (buckets[tid] = buckets[tid] || []).push(t); });
-    });
-    var threadIds = Object.keys(buckets);
-    var W = 760, H = 560, cx = W/2, cy = H/2, R1 = Math.min(W,H)/2 - 110;
-    var colorVar = ['var(--thread-1)','var(--thread-2)','var(--thread-3)','var(--thread-4)','var(--thread-5)','var(--thread-6)'];
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
-    var nodesSvg = '', edgesSvg = '';
-    threadIds.forEach(function(tid, i){
-      var angle = (i / threadIds.length) * Math.PI * 2 - Math.PI/2;
-      var hx = cx + R1 * Math.cos(angle), hy = cy + R1 * Math.sin(angle);
-      var th = threadById(tid);
-      var color = colorVar[i % colorVar.length];
-      var members = buckets[tid];
-      var R2 = 70;
-      members.forEach(function(t, j){
-        var a2 = (members.length === 1) ? angle : angle + (j/(members.length-1) - 0.5) * 1.1;
-        var nx = hx + R2 * Math.cos(a2), ny = hy + R2 * Math.sin(a2);
-        edgesSvg += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + color + '" stroke-width="1.3" stroke-opacity="0.55"/>';
-        var qColor = 'var(--quad-' + t.quadrant.toLowerCase() + ')';
-        var r = 7 + Math.min(3, (t.books||[]).length);
-        nodesSvg += '<g class="g-node" data-jump-pyramid="' + t.id + '" transform="translate(' + nx.toFixed(1) + ',' + ny.toFixed(1) + ')">' +
-          '<title>' + esc(t.title) + '</title>' +
-          '<circle r="' + r + '" fill="' + qColor + '"/>' +
-          '<text x="0" y="' + (r+12) + '" text-anchor="middle">' + esc((t.keyword||t.title||'').slice(0,8)) + '</text>' +
-          '</g>';
-      });
-      nodesSvg += '<g class="g-hub" transform="translate(' + hx.toFixed(1) + ',' + hy.toFixed(1) + ')">' +
-        '<circle r="5" fill="' + color + '"/>' +
-        '<text x="0" y="-10" text-anchor="middle">' + esc(th ? th.name : '待归类') + '</text>' +
-        '</g>';
-    });
-    svg += edgesSvg + nodesSvg + '</svg>';
-
-    var legend = '<div class="g-legend">' + threadIds.map(function(tid, i){
-      var th = threadById(tid);
-      var color = colorVar[i % colorVar.length];
-      return '<div class="g-legend-item"><span class="g-legend-dot" style="background:' + color + '"></span>' +
-        esc(th ? th.name + '（' + th.desc + '）' : '待归类') + '</div>';
-    }).join('') + '</div>';
-
-    main.innerHTML = graphModeSwitchHTML() + '<div class="graph-wrap">' + svg + '</div>' + legend +
-      '<div class="graph-hint">节点 = 一条普世智条目（颜色按四象限），线条颜色 = 所属跨学科主线；点击节点跳转到金字塔中的完整卡片。</div>';
-  }
-  function renderGraph(){
-    if(state.graphMode === 'thread') renderThreadGraph();
-    else renderLibraryGraph();
-  }
-
   // ---------- render: summary tab (书籍总结) ----------
   // 数据：data/book-summaries.json。rows 按原 OneNote 表格顺序排列：l1 = 绿色大类行，l2 = 黄色★子类行，
   // book = 一本书一行（左书名、右总结）。html 字段是 src/import_onenote_summary.py 清洗过的原排版
@@ -1421,7 +1500,7 @@
         '<span class="bs-note">' + esc(r.note || ('素材：读书思维库 ' + libRefs.length + ' 条笔记 + 你当年的批注')) + '</span>';
     }
     if(libRefs.length) t += '<br><span class="bs-lib" data-jump-library="' + libRefs[0].id + '">📖 读书思维库 ' + libRefs.length + ' 条 →</span>';
-    return '<div class="' + cls + '" id="bs-' + esc(r.bookId || r.title) + '"><div class="bs-cell bs-t">' + t + '</div>' +
+    return '<div class="' + cls + '" id="bs-' + esc(r.bookId || r.title) + '" data-id="bs-' + esc(r.bookId || r.title) + '"><div class="bs-cell bs-t">' + t + '</div>' +
       '<div class="bs-cell bs-b">' + (r.html || '') + '</div></div>';
   }
   function renderSummary(){
@@ -1463,26 +1542,31 @@
     var q = state.search.toLowerCase();
     var byDoc = {};
     var order = [];
+    var summaryOf = {};
+    SUMMARIES.rows.forEach(function(r){ if(r.kind === 'book' && r.bookId) summaryOf[r.bookId] = r; });
     BOOKS.books.forEach(function(b){
-      if(q && !matchText(b.title.toLowerCase(), q) && !matchText((b.author||'').toLowerCase(), q)) return;
+      if(q && !matchText(b.title.toLowerCase(), q) && !matchText((b.author||'').toLowerCase(), q) && !matchText((b.discipline||'').toLowerCase(), q)) return;
       if(!byDoc[b.docSource]){ byDoc[b.docSource] = []; order.push(b.docSource); }
       byDoc[b.docSource].push(b);
     });
     if(!order.length){ main.innerHTML = '<div class="empty-hint">没有匹配的书。</div>'; return; }
-    var distilled = BOOKS.books.filter(function(b){ return b.status !== 'queued'; }).length;
-    var html = '<div class="stat-pill" style="margin-bottom:14px;display:inline-block;">已收录读书思维库 ' + distilled + ' / ' + BOOKS.books.length + ' 本</div>';
+    var withLib = BOOKS.books.filter(function(b){ return (BOOKS.library || []).some(function(e){ return e.book === b.id; }); }).length;
+    var html = '<div class="stat-pill" style="margin-bottom:14px;display:inline-block;">共 ' + BOOKS.books.length + ' 本 · 读书思维库覆盖 ' + withLib + ' 本 · 书籍总结 ' + Object.keys(summaryOf).length + ' 本</div>' +
+      '<div class="graph-hint" style="margin:0 0 12px">绿点 = 已拆成读书思维库；黄点 = 只有书籍总结，思维库先收了核心 1 条。每本书后面：📝 跳到书籍总结，🌍 这本书参与的普世概念，📖 这本书的思维库条目。</div>';
     order.forEach(function(doc){
       html += '<div class="book-doc-group"><div class="book-doc-h">' + esc(doc) + '</div>';
       byDoc[doc].forEach(function(b){
-        var pyrRefs = BOOKS.universalTruths.filter(function(t){ return (t.books||[]).indexOf(b.id) !== -1; });
         var libRefs = (BOOKS.library || []).filter(function(e){ return e.book === b.id; });
+        var cons = conceptsOfBook(b.id);
         html += '<div class="book-row">' +
           '<span class="book-status ' + esc(b.status) + '"></span>' +
           '<span class="book-title">' + esc(b.title) + '</span>' +
           (b.author ? '<span class="book-author">' + esc(b.author) + '</span>' : '') +
+          (b.discipline ? '<span class="cm-disc-tag">' + esc(b.discipline) + '</span>' : '') +
           '<div class="book-links">' +
-            pyrRefs.map(function(t){ return '<span class="book-link" data-jump-pyramid="' + t.id + '">🌍 ' + esc(t.keyword || t.id) + ' →</span>'; }).join('') +
-            libRefs.map(function(e){ return '<span class="book-link" data-jump-library="' + e.id + '">📖 ' + esc(e.keyword || e.id) + ' →</span>'; }).join('') +
+            (summaryOf[b.id] ? '<span class="book-link" data-jump-summary="' + b.id + '">📝 总结 →</span>' : '') +
+            cons.map(function(c){ return '<span class="book-link" data-jump-concept="' + c.id + '">🌍 ' + esc(c.keyword) + '</span>'; }).join('') +
+            libRefs.map(function(e){ return '<span class="book-link" data-jump-library="' + e.id + '">📖 ' + esc(e.keyword || e.id) + '</span>'; }).join('') +
           '</div>' +
           '</div>';
       });
@@ -1523,7 +1607,7 @@
       observeSections();
       return;
     }
-    if(state.tab !== 'kb' && state.tab !== 'pyramid' && state.tab !== 'library'){ quickjumpEl.hidden = true; quickjumpEl.innerHTML = ''; return; }
+    if(state.tab !== 'kb' && state.tab !== 'library'){ quickjumpEl.hidden = true; quickjumpEl.innerHTML = ''; return; }
     quickjumpEl.hidden = false;
     var html = '';
     DATA.quadrants.forEach(function(quad){
@@ -1588,9 +1672,14 @@
     pushNav();
     state.tab = 'kb'; setActiveTab('kb'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
   }
-  function jumpToPyramid(id){
+  function jumpToConcept(id){
+    id = resolveConceptId(id) || id;
+    if(state.tab !== 'graph'){ pushNav(); state.tab = 'graph'; setActiveTab('graph'); }
+    state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+  }
+  function jumpToSummary(bookId){
     pushNav();
-    state.tab = 'pyramid'; setActiveTab('pyramid'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+    state.tab = 'summary'; setActiveTab('summary'); state.search = ''; searchInput.value = ''; state.jumpTo = 'bs-' + bookId; render();
   }
   function jumpToLibrary(id){
     pushNav();
@@ -1618,6 +1707,7 @@
   // list's HTML just to flip one card's state. These two paths patch only the affected node.
   function detailHTMLFor(id){
     var p = principleById(id); if(p) return pcardDetailHTML(p);
+    var c = conceptById(id); if(c) return conceptDetailHTML(c);
     var t = truthById(id); if(t) return truthDetailHTML(t);
     var e = libById(id); if(e) return libDetailHTML(e);
     return '';
@@ -1662,14 +1752,14 @@
     if(jumpQ){ jumpToQuotes(jumpQ.getAttribute('data-jump-quotes')); return; }
     var jumpKB = t.closest && t.closest('[data-jump-kb]');
     if(jumpKB){ jumpToKB(jumpKB.getAttribute('data-jump-kb')); return; }
-    var jumpPyr = t.closest && t.closest('[data-jump-pyramid]');
-    if(jumpPyr){ jumpToPyramid(jumpPyr.getAttribute('data-jump-pyramid')); return; }
+    var jumpCon = t.closest && t.closest('[data-jump-concept],[data-jump-pyramid]');
+    if(jumpCon){ jumpToConcept(jumpCon.getAttribute('data-jump-concept') || jumpCon.getAttribute('data-jump-pyramid')); return; }
+    var jumpSum = t.closest && t.closest('[data-jump-summary]');
+    if(jumpSum){ jumpToSummary(jumpSum.getAttribute('data-jump-summary')); return; }
     var jumpLib = t.closest && t.closest('[data-jump-library]');
     if(jumpLib){ jumpToLibrary(jumpLib.getAttribute('data-jump-library')); return; }
     var jumpBooksChip = t.closest && t.closest('[data-jump-books]');
     if(jumpBooksChip){ jumpToBooksTab(); return; }
-    var graphModeBtn = t.closest && t.closest('[data-graph-mode]');
-    if(graphModeBtn){ state.graphMode = graphModeBtn.getAttribute('data-graph-mode'); render(); return; }
     var tlFilterBtn = t.closest && t.closest('[data-tl-filter]');
     if(tlFilterBtn){
       var cat = tlFilterBtn.getAttribute('data-tl-filter');
@@ -1711,7 +1801,7 @@
     if(family === 'bookos'){
       var distilled = BOOKS.books.filter(function(b){ return b.status !== 'queued'; }).length;
       statPill.textContent = distilled + ' / ' + BOOKS.books.length + ' 本已收录读书思维库 · ' +
-        (BOOKS.library || []).length + ' 条思维库条目 · ' + BOOKS.universalTruths.length + ' 条普世智';
+        (BOOKS.library || []).length + ' 条思维库条目 · ' + (BOOKS.concepts || []).length + ' 条普世概念';
     }
   }
 
@@ -1720,7 +1810,6 @@
     else if(state.tab === 'quotes') renderQuotes();
     else if(state.tab === 'timeline') renderTimeline();
     else if(state.tab === 'summary') renderSummary();
-    else if(state.tab === 'pyramid') renderPyramid();
     else if(state.tab === 'library') renderLibrary();
     else if(state.tab === 'graph') renderGraph();
     else renderBooks();
@@ -1735,7 +1824,7 @@
   if(location.hash && location.hash.length > 1){
     var hashId = decodeURIComponent(location.hash.slice(1));
     if(principleById(hashId)){ state.tab = 'kb'; setActiveTab('kb'); state.expanded[hashId] = true; state.jumpTo = hashId; }
-    else if(truthById(hashId)){ state.tab = 'pyramid'; setActiveTab('pyramid'); state.expanded[hashId] = true; state.jumpTo = hashId; }
+    else if(resolveConceptId(hashId)){ var cid0 = resolveConceptId(hashId); state.tab = 'graph'; setActiveTab('graph'); state.expanded[cid0] = true; state.jumpTo = cid0; }
     else if(libById(hashId)){ state.tab = 'library'; setActiveTab('library'); state.expanded[hashId] = true; state.jumpTo = hashId; }
   }
 
