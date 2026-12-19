@@ -1,13 +1,119 @@
 # 项目背景（每次新会话都先读这个）
 
-这个 repo 只做一件事：把用户 2016–2026 的日记，蒸馏成一个私人知识库网页
-「个人思维操作系统 · Mind OS」，发布为一个**私密 Artifact**（用户手机/电脑随时打开）。
+这个 repo 把用户的两块长期积累蒸馏成一个私人知识网页：2016–2026 的日记「个人思维操作系统 ·
+Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者渲染在同一个页面、发布为同一个
+私密 Artifact**（顶部标题栏"🧠 个人思维操作系统 · 📚 读书宇宙"并排，下面是两组 Tab：
+思维库/原话集/时间线记录 属于日记，普世智金字塔/读书思维库/关联图谱/书籍索引 属于读书）。
+
+**"时间线记录"（原"生活记录"，2026-07-26 改造）**：不再只是琐碎生活流水账，而是从
+`meta.timelineStart`（`2017-09-25`，用户指定的纪念日，之前的日记不纳入）开始，把
+`lifeRecords[]`、`healthLog[]` 和全部 principle 的 `quotes[]`/`cases[]` 按日期合并成一条
+统一时间线——生活记录/健康追踪/四象限各一个颜色（健康追踪用专属的 `--health-accent`，
+不再单独置顶一个"全家健康追踪"区块，而是混排进时间线、靠颜色和顶部图例区分），链接到
+思维库的条目按所属象限上色（复用 `--quad-*` 变量）+ 一个跳转 chip。顶部有个可点击的颜色
+图例条，点一个分类就筛选时间线只看这一类（比如只看生活记录回顾流水账），再点一次恢复全部。
+这是运行时合并（`src/template.html` 的 `collectTimelineItems()`），不是新数据结构，改思维库/
+生活记录/健康记录任一处，时间线自动跟着变。2017-09-25 到 2021 年直接用现有数据，2022 年
+起要更详细（回头逐年重新翻读原始日记 PDF 做真正的逐日覆盖，是持续进行的内容工作，不是
+一次性做完）。**健康类内容默认进 `healthLog[]`，不进思维库**——`MAS-C-20`（身体维护协议）
+这类健康相关的思维库条目只留少数有代表性的案例，避免被大量同质化的"生病—反思—教训"流水账
+稀释，完整细节在时间线的"健康追踪"分类里看。完整规则见 `UPDATE.md` 的"「时间线记录」Tab"
+一节。
+
+**读书宇宙内部两层，不要混为一谈**：
+- **普世智金字塔**（`universalTruths[]`）是"每日强化考试"——42 天 Mind Card 学习法逐天产出，
+  每条都是跨书综合、带场景审讯的深度条目，数量少（目前 3 条），慢慢长。
+- **读书思维库**（`library[]`）是"百科全书"——一次性通读全部 40 本书笔记蒸馏出的全量索引
+  （目前 262 条，覆盖全部 40 本书），参照 Mind OS 思维库的卡片做法（keyword/title/core +
+  用户批注 `annotation` + 原文摘录 `quote`），用户不用再打开原始 Google Doc 就能抓住每本书
+  的要点和自己当年的批注。两者字段结构不同、彼此独立，**普世智金字塔不是读书思维库的子集**，
+  但可以互相参照。
+- 「关联图谱」Tab 内部有个模式切换（"思维库全景" / "金字塔主线"）：前者是基于顶层
+  `crossLinks[]` 的四象限全景图（跨书跨领域连接，节点=一条思维库条目），后者是原来那个基于
+  `threads[]` 的小型主线枢纽图（节点=一条普世智）。两套图独立，不要合并成一套。
+  **`crossLinks[]` 是 2026-08-20 重做的结构**（详见下面"已经走过的迭代"第 11 条）：每条边
+  `{id, type, law, why, members[]}`，`law`+`why` 是人工写死的解释文字（为什么这些条目共享
+  同一条底层规律），不是靠关键词/子类相似度自动推断的——**新增连接时必须先过"逻辑连接
+  自查"：能不能说清"为什么 A 能推出/解释 B"，说不清就不写这条连接，宁可少连不要乱连**。
+  `type` 取值见 `src/template.html` 里的 `XL_TYPE_META`（isomorphism 跨学科同构最珍贵/
+  convergence 同源汇聚/instance 案例佐证/chain 递进链条/tension 观点张力/complement 互补
+  策略），选错类型比不写类型更误导人，比如把"同一公司两本书都提到"标成 isomorphism 就是
+  谎报连接的性质。`library[]` 条目上**不再有** `relatedIds` 字段——它是从 `crossLinks[]`
+  在渲染时反查出来的（`libAdjacency()`），改连接只改 `crossLinks`，不要在 library 条目里
+  加回 `relatedIds`，否则两处数据会不同步。
 
 **当前线上链接（固定，不要发布成新链接）**：
 https://claude.ai/code/artifact/354d6b9a-e846-4293-a021-7a01cc768be0
 
 每次改完都用 `Artifact` 工具把 `index.html` 重新发布到**这同一个 url**（传 `url` 参数），
 这样用户不需要换书签。
+
+**2026-07-25 曾经短暂发布过一个独立的 Book OS Artifact**
+（`https://claude.ai/code/artifact/2614e44c-ee3d-4f86-add4-668ff07b7f23`），当天晚些时候
+用户体验后发现"点跨系统链接要弹窗确认跳转"太打断心流，要求合并成一个页面——**这个独立
+链接已经不再维护，是历史遗留的旧快照，不要再往那个 url 发布，也不要参考它的代码**（对应的
+`src/book_template.html` / `src/build_books.py` / `book-os.html` 已从仓库删除）。
+
+## 「书籍总结」Tab（2026-11-22 新增）
+
+读书宇宙那组 Tab 的第一个。内容是用户自己在 OneNote 里维护的「！总结--豆瓣所有书籍」——每本书
+几百字的超浓缩要点，靠**颜色/加粗/高亮**标重点，是用户回忆一本书时最先看的东西。**和读书思维库
+（客观全量索引）、普世智金字塔（每日深度条目）是三层不同的东西，不要混。**
+
+- 真源：`data/book-summaries.json`（`introHtml` = 原文开头的分类框架+归类三问+标注图例；
+  `rows[]` 按原表格顺序：`l1` 绿色大类行 / `l2` 黄色★子类行 / `book` 一本书一行，带清洗后的原排版
+  `html`）。由 `src/import_onenote_summary.py <导出的.mht> --keep-claude` 从 OneNote 导出的 .mht
+  生成（`--keep-claude` 保留下面的代写行）。**用户的排版必须原样保留**：红=重点、红下划线=突破
+  认知、蓝=自己的工作生活举例、紫=书里的举例、绿底=高层级、黄底=低层级（图例写在原文开头）。
+  这张"纸"在深色模式下也保持白底，因为原配色是按白纸调的。
+- `by:"claude"` 的行是 Claude 代写的（书名下有紫色「🤖 Claude 代写 · 待你审阅」标记）：首批 7 本
+  = 原表格里只有空行的《远见》+ 表格里没有、但在书目 roster 里的 6 本（七个习惯/财富自由之路/
+  与家人相处的秘密/寻路中国/悉达多/使女的故事），并新增了「小说与文学 › 小说」分类。素材只用
+  `data/book-os.json` 里该书的 `library[]` 条目和用户当年的批注，个人例子不编造。用户审阅后若认可，
+  可以把 `by` 改成 `"user"` 去掉标记。
+- 新书要补总结时：照用户格式写（编号要点 + 红/红粗/红下划线标重点 + 蓝色"+ 比如我…"个人例子 +
+  紫色书中例子 + 必要时绿底分组标题），插到对应子类下，`by:"claude"`、`bookId` 指向 `books[]`。
+
+## 数据仍然是两套独立源文件，只是渲染合一（2026-07-25）
+
+`data/mind-os.json`（日记）和 `data/book-os.json`（读书）是两个独立维护的真源，**不要合并
+成一个 JSON 文件**——分开维护更清楚哪块内容属于哪边，PR/diff 也更干净。真正合一的只是
+`src/template.html`（一份模板同时渲染两套数据，两个 `<script type="application/json">`
+标签分别嵌 `__MIND_OS_DATA__` 和 `__BOOK_OS_DATA__`）和 `src/build.py`（一次构建同时读两个
+JSON、生成同一个 `index.html`）。两套数据共用同一套四象限十二子类分类体系（`quadrants`
+结构在两个 JSON 里逐字相同），所以左右两组 Tab 的顶部快捷跳转条、卡片展开机制、编辑/高亮/
+标星系统都是同一段代码在跑两份数据，不是分别实现的。
+
+读书宇宙操作手册见 `BOOKS_UPDATE.md`；每日 42 天学习法的完整规则（角色设定/语言风格/书单/
+交互流程/Mind Card 格式/质量检查）见 `BOOK_LEARNING_SYSTEM.md`（改造自用户原有的 v4.3
+Project Instruction，把依赖 Claude.ai Projects 的 `recent_chats`/`project_knowledge_search`
+换成了仓库原生实现，见该文件末尾"与 v4.3 的差异"表格）。跨系统进度记在
+`data/book-os-progress.json`（上次完成到 Day 几、有没有悬挂问题——这是仓库版替代"搜索历史
+对话"的机制）。
+
+**两套数据怎么互链（现在是同页面内瞬间跳转，不是外部链接）**：`mind-os.json` 里某条
+principle 如果有 `bookRefs: ["UT-xxx"]`，渲染成一个可点击的 chip，点击后原地切到"普世智
+金字塔" Tab 并展开对应卡片；反过来 `book-os.json` 里某条 universalTruth 如果有
+`mindOsRefs: ["MAS-x-xx"]`，点击后原地切到"思维库" Tab 并展开。这靠共享的 `overlay`/
+`state.expanded` 和 `data-jump-kb`/`data-jump-pyramid` 这两个通用 data 属性 + 一套委托点击
+处理实现，两边卡片结构 class 名一致（`.pcard-head`/`.star-btn`/`.chip-jump`），点击逻辑
+天然通用，不需要为两边分别写跳转函数。页面加载时读 `location.hash` 也会自动判断该 ID
+属于哪一边（`principleById` 还是 `truthById`）并展开。**新增双向链接时两边 JSON 都要改**，
+只改一边等于单向链接。
+
+**新内容进来时怎么判断归哪套数据（不确定就问用户，不要瞎猜）**：
+- 内容是日常生活片段/情绪反思/某天发生的事 → 改 `data/mind-os.json`，走 `UPDATE.md` 的流程。
+- 内容是读书笔记、书摘、Mind Card 学习法的每日产出、跨学科论点 → 改 `data/book-os.json`，走
+  `BOOKS_UPDATE.md` / `BOOK_LEARNING_SYSTEM.md` 的流程。
+- 内容同时涉及两边（比如某天的 Mind Card 学习本身就要把"归还日记库"那部分写回
+  `mind-os.json`）→ 两个文件都要改，这是正常情况，不是例外。改完只需要跑一次
+  `python3 src/build.py`、发布一次（因为现在是同一个 `index.html`/同一个 Artifact）。
+- 两套数据的 Google Doc 源文件（无论是读书笔记 5 个文档，还是用户另外维护的"日记思维库
+  2026"这类导出副本）**都不会被这个 repo 自动感知更新**——不存在被动监听 Google Drive
+  文件变化的机制。用户想让新内容生效，必须在对话里明确说一声（"这本书读完了/这周日记
+  更新了，帮我融进去"），Claude 才会去读文档、分类、改 JSON、重新构建发布。这是用户
+  刻意选择的路径（手动触发，不建自动化基础设施），不要主动去接类似 Drive webhook 的
+  自动同步方案，除非用户明确要求。
 
 ## 用户是谁 / 想要什么（不要重新问一遍）
 
@@ -31,16 +137,26 @@ https://claude.ai/code/artifact/354d6b9a-e846-4293-a021-7a01cc768be0
 ## 文件结构与真源
 
 ```
-CLAUDE.md               ← 本文件：项目背景/长期约定，每次新会话自动加载
-UPDATE.md                ← 操作手册：怎么把新日记融入、怎么构建、编辑系统怎么用
-data/mind-os.json        ← 唯一真源：四象限骨架 + 全部 principles + lifeRecords + healthLog
-src/template.html        ← 页面模板（HTML/CSS/JS，__MIND_OS_DATA__ 是数据占位符）
-src/build.py             ← 构建脚本：把 JSON 内联进模板 → 生成 index.html
-index.html               ← 生成产物，自包含单文件，发布为 Artifact
+CLAUDE.md                  ← 本文件：项目背景/长期约定，每次新会话自动加载
+UPDATE.md                  ← 操作手册：怎么把新日记融入、怎么构建、编辑系统怎么用
+BOOKS_UPDATE.md            ← 操作手册：怎么把新书/新 Mind Card 融入读书宇宙
+BOOK_LEARNING_SYSTEM.md    ← 42 天跨学科 Mind Card 学习法的完整规则
+data/mind-os.json          ← 日记真源：四象限骨架 + 全部 principles + lifeRecords + healthLog
+data/book-os.json          ← 读书真源：同一套四象限骨架 + threads + books + universalTruths
+                              + crossLinks（跨书连接的唯一真源，library[] 条目上不再存
+                              relatedIds，见"已经走过的迭代"第 11 条）
+data/book-os-progress.json ← 42 天学习法的跨会话进度（上次 Day 几/有没有悬挂问题）
+data/book-summaries.json   ← 「书籍总结」Tab 真源（OneNote 原排版 + Claude 代写行，见上文）
+src/import_onenote_summary.py ← 把 OneNote 导出的 .mht 转成 book-summaries.json
+src/template.html          ← 唯一的页面模板，同时渲染两套数据（HTML/CSS/JS，
+                              __MIND_OS_DATA__ 和 __BOOK_OS_DATA__ 是两个数据占位符）
+src/build.py                ← 构建脚本：把两个 JSON 都内联进模板 → 生成 index.html
+index.html                  ← 生成产物，自包含单文件，发布为唯一的 Artifact
 ```
 
-**改内容永远改 `data/mind-os.json`，改样式/交互永远改 `src/template.html`，
-然后跑 `python3 src/build.py` 重新生成 `index.html`，绝不直接手改 `index.html`。**
+**改日记内容永远改 `data/mind-os.json`，改读书内容永远改 `data/book-os.json`，
+改样式/交互永远改 `src/template.html`（两边共用同一份），然后跑 `python3 src/build.py`
+重新生成 `index.html`，绝不直接手改 `index.html`。**
 
 ## 分类体系
 
@@ -80,6 +196,25 @@ index.html               ← 生成产物，自包含单文件，发布为 Artif
     却不生效"，第一反应检查祖先链上是不是有非 visible 的 overflow。** 修法：overflow-x:hidden
     只放在 `html` 上，不放 `body`；`scrollToSection` 也从 `scrollIntoView()` 改成了在点击时
     实测头部实际高度再算精确的 `window.scrollTo` 偏移量，不依赖写死的 CSS scroll-margin-top。
+11. **2026-08-20 重做了"关联图谱"的底层逻辑**——用户指出这个 Tab 之前的连接是"完全没有
+    跨学科的感觉"：`library[]` 条目之间的 `relatedIds` 是纯 ID 数组，渲染时只是把两条卡片
+    的原文并排堆在一起，不解释为什么它们算一对连接；审查后发现 40 条旧连接里有一部分就是
+    这个问题的实锤（比如"目的论 × 身份认同"两条被讨厌的勇气/掌控习惯摘要，完全没有一句话
+    讲两者的因果/机制关系；"25种心理倾向 × 归纳推理更好理解"更是纯粹的无关拼接）。**教训：
+    "两个条目被放进同一个连接组"这件事本身不能靠子类/关键词相似度去猜或去堆，必须有人写一句
+    "为什么 A 能推出/解释 B"的机制说明，说不出来就不该连**（这正是用户很早以前给过的
+    Project Instruction 里"逻辑连接自查"那条准则，当时只用在对话里生成 Mind Card，这次是
+    第一次把同一条准则用代码强制在数据结构层面——`crossLinks[]` 的每条边都必须有 `law`+
+    `why` 字段，没有就没法通过 `libRelatedChipsHTML`/`crossBookGroupsHTML` 渲染出内容）。
+    改法：把原来"条目自带 relatedIds 数组 + 前端做连通分量聚类"整个换成"顶层 crossLinks[]
+    编辑层数据 + 前端只做展示"，逐条人工复核旧的 40 条连接（约 1/3 因为讲不出机制被砍掉或
+    重新表述，比如砍掉了"能力圈 × 月亮型行业"这种纯粹顺序步骤硬凑成的连接），保留/改写的
+    连接按关系性质分了 6 种 `type`（isomorphism 跨学科同构最珍贵——两个完全不同学科各自独立
+    满足同一条底层规律，比如"设计留白的邻近性原则"和"金字塔原理的归类分组"其实是格式塔心理学
+    同一条规律的两种媒介实现；其余是 convergence 同源汇聚/instance 案例佐证/chain 递进链条/
+    tension 观点张力/complement 互补策略，不能不加区分地都算"跨学科连接"），并把散落的强连接
+    合并成"多本书收敛到同一条法则"的簇卡片（比如政治学/系统论/医疗管理三个不相关领域都在讲
+    "没有强反馈回路系统就无法自我纠错"）。
 
 ## 原始日记源文件（Google Drive fileId 对照表，避免重新翻找）
 
@@ -109,9 +244,29 @@ index.html               ← 生成产物，自包含单文件，发布为 Artif
 ## 构建 / 发布 / 提交的标准动作
 
 ```bash
-python3 src/build.py     # 改完 data/mind-os.json 或 src/template.html 后重新生成 index.html
+python3 src/build.py     # 改完 data/mind-os.json、data/book-os.json 或 src/template.html
+                          # 后重新生成 index.html——不管改的是哪一边的数据，只需要跑这一个脚本
 ```
 
 发布用 `Artifact` 工具，`file_path` 传 `index.html`，`url` 传上面的固定链接，
 `capabilities` 传 `{"downloads": true}`（编辑系统的导出功能要用）。
-改完记得 `git add` + commit + push 到当前分支（不要新建分支，除非用户要求）。
+**同时部署 GitHub Pages 版**：`bash src/deploy_pages.sh`（把 build.py 生成的 `site/` 强推到
+`gh-pages` 分支）。改完记得 `git add` + commit + push 到当前分支（不要新建分支，除非用户要求）。
+
+## 可安装 App 版（GitHub Pages PWA，2026-10-25）
+
+用户要在 Android 上"安装成 App"。**Artifact 链接做不到**：Artifact 跑在 claude.ai 的
+沙盒 iframe 里，Chrome 只认顶层页面的 manifest/service worker，所以往 `index.html` 里加
+manifest 是无效的（也不要加）。解法是另外发布一份到 GitHub Pages：
+https://786603902ly-maker.github.io/diary_system/
+- `src/build.py` 除了生成 Artifact 用的 `index.html`，还生成 `site/`（已 gitignore）：同一份
+  页面 + `<!doctype>/<head>` + `manifest.webmanifest` + `sw.js`（网络优先、缓存兜底，可离线
+  打开；`__BUILD_ID__` 每次构建换新，旧缓存自动清掉）+ 图标。PWA 素材的源文件在 `src/pwa/`。
+- 图标是 `src/pwa/make_icons.py` 一次性生成后提交进仓库的 PNG（构建只复制，不依赖 Pillow——
+  容器里系统自带的 Pillow 是坏的，要重画图标就临时建个 venv 装 pillow 再跑）。
+- Pages 设置为 "Deploy from a branch → gh-pages / (root)"。`gh-pages` 只放构建产物，每次
+  `src/deploy_pages.sh` 整体强推覆盖，不在上面手改。会话里的代理不允许调用 Pages 设置 API，
+  所以 Pages 的开关只能用户自己在网页上点。
+- **隐私**：仓库本身是 public，Pages 站点也是公开的（知道网址就能看）。用户知情后选择了这条路。
+- 本机编辑（localStorage 的高亮/标星）按域名隔离：App 版和 Artifact 版各存各的，
+  需要时用编辑栏的导出/导入搬过去。

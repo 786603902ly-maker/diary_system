@@ -1,4 +1,4 @@
-<title>个人思维操作系统 · Mind OS</title>
+<title>个人知识宇宙 · Mind OS · Book OS</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root{
@@ -6,7 +6,7 @@
     --bg:#f1f3f1; --bg-elev:#ffffff; --bg-sunken:#e9ece9; --ink:#1b211e; --ink-soft:#4e5651; --ink-faint:#838c86;
     --line:#dfe4e0; --line-soft:#eaeeeb;
     --accent:#2f6b57; --accent-soft:#e3ece7; --accent-ink:#1b4a3c;
-    --quad-mas:#b0691f; --quad-inw:#2f6b57; --quad-deo:#6a5a9e; --quad-leg:#a6433f;
+    --quad-mas:#b0691f; --quad-inw:#2f6b57; --quad-deo:#6a5a9e; --quad-leg:#a6433f; --health-accent:#2f6b8f;
     --recent:#2f6b57; --recent-soft:#e3ece7;
     --star:#b8860f; --star-soft:#f6ecd2;
     --shadow-sm:0 1px 2px rgba(20,30,25,.05);
@@ -14,30 +14,33 @@
     --radius:12px; --radius-sm:8px; --radius-lg:16px;
     --life-bg:#eaeeeb;
     --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+    --thread-1:#b0691f; --thread-2:#2f6b57; --thread-3:#6a5a9e; --thread-4:#a6433f; --thread-5:#2f6b8f; --thread-6:#8a7a2f;
     font-size:16px;
   }
   :root[data-theme="dark"]{
     --bg:#10140f; --bg-elev:#171d19; --bg-sunken:#1b221d; --ink:#e7ece9; --ink-soft:#b7c0bb; --ink-faint:#7c8781;
     --line:#29332d; --line-soft:#1d2521;
     --accent:#7fbfa3; --accent-soft:#1d362e; --accent-ink:#bfe6d3;
-    --quad-mas:#d99a4e; --quad-inw:#7fbfa3; --quad-deo:#a79bde; --quad-leg:#d68787;
+    --quad-mas:#d99a4e; --quad-inw:#7fbfa3; --quad-deo:#a79bde; --quad-leg:#d68787; --health-accent:#7fa9d9;
     --recent:#7fbfa3; --recent-soft:#1d362e;
     --star:#e0b34c; --star-soft:#2c2411;
     --shadow-sm:0 1px 2px rgba(0,0,0,.3);
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     --life-bg:#171d19;
+    --thread-1:#d99a4e; --thread-2:#7fbfa3; --thread-3:#a79bde; --thread-4:#d68787; --thread-5:#7fa9d9; --thread-6:#cdbb5f;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --bg:#10140f; --bg-elev:#171d19; --bg-sunken:#1b221d; --ink:#e7ece9; --ink-soft:#b7c0bb; --ink-faint:#7c8781;
       --line:#29332d; --line-soft:#1d2521;
       --accent:#7fbfa3; --accent-soft:#1d362e; --accent-ink:#bfe6d3;
-      --quad-mas:#d99a4e; --quad-inw:#7fbfa3; --quad-deo:#a79bde; --quad-leg:#d68787;
+      --quad-mas:#d99a4e; --quad-inw:#7fbfa3; --quad-deo:#a79bde; --quad-leg:#d68787; --health-accent:#7fa9d9;
       --recent:#7fbfa3; --recent-soft:#1d362e;
       --star:#e0b34c; --star-soft:#2c2411;
       --shadow-sm:0 1px 2px rgba(0,0,0,.3);
       --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
       --life-bg:#171d19;
+      --thread-1:#d99a4e; --thread-2:#7fbfa3; --thread-3:#a79bde; --thread-4:#d68787; --thread-5:#7fa9d9; --thread-6:#cdbb5f;
     }
   }
   *{box-sizing:border-box}
@@ -57,8 +60,10 @@
   header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
   .top-inner{max-width:1040px;margin:0 auto;padding:14px 16px 10px;}
   .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-  .title-row h1{font-size:1.15rem;font-weight:700;letter-spacing:.02em;}
-  .title-row .sub{font-family:var(--mono);font-size:.76rem;color:var(--ink-faint);letter-spacing:.02em;display:block;margin-top:2px;}
+  .title-groups{display:flex;gap:18px;flex-wrap:wrap;row-gap:2px;}
+  .title-group h1{font-size:1.05rem;font-weight:700;letter-spacing:.02em;}
+  .title-group .sub{font-family:var(--mono);font-size:.72rem;color:var(--ink-faint);letter-spacing:.02em;display:block;margin-top:1px;}
+  .title-sep{color:var(--line);align-self:center;font-size:1.2rem;}
   .head-actions{display:flex;gap:6px;}
   .icon-btn{border:1px solid var(--line);background:var(--bg-elev);color:var(--ink-soft);border-radius:var(--radius-sm);padding:6px 11px;font-size:.76rem;cursor:pointer;line-height:1.3;}
   .icon-btn:hover{border-color:var(--accent);color:var(--ink);}
@@ -77,8 +82,11 @@
   .toggle-pill.on .dot.star-dot{background:none;color:var(--star);}
   #star-toggle.on{background:var(--star-soft);color:var(--star);border-color:var(--star);}
   #star-toggle.on .dot.star-dot{color:var(--star);}
+  .stat-pill{font-size:.74rem;color:var(--ink-faint);background:var(--bg-sunken);border-radius:999px;padding:6px 12px;white-space:nowrap;}
 
-  .tabs{display:flex;gap:3px;margin-top:12px;background:var(--bg-sunken);border-radius:var(--radius-sm);padding:3px;width:fit-content;max-width:100%;overflow-x:auto;}
+  .tabs{display:flex;gap:3px;align-items:center;margin-top:12px;background:var(--bg-sunken);border-radius:var(--radius-sm);padding:3px;width:fit-content;max-width:100%;overflow-x:auto;}
+  .tab-group{display:flex;gap:3px;}
+  .tab-divider{width:1px;align-self:stretch;background:var(--line);margin:3px 4px;flex:none;}
   .tab{flex:none;padding:7px 16px;border-radius:7px;font-size:.82rem;color:var(--ink-faint);cursor:pointer;border:none;background:transparent;white-space:nowrap;}
   .tab.active{background:var(--bg-elev);color:var(--ink);font-weight:700;box-shadow:var(--shadow-sm);}
 
@@ -99,7 +107,6 @@
   .quad-block{margin-bottom:26px;}
   .quad-h{font-size:1.05rem;font-weight:800;display:flex;align-items:baseline;gap:8px;margin-bottom:2px;}
   .quad-dot{width:10px;height:10px;border-radius:50%;flex:none;}
-  .quad-block:nth-of-type(1) .quad-dot,[data-q="MAS"].quad-dot{background:var(--quad-mas);}
   .quad-h[data-q="MAS"]{color:var(--quad-mas);} .quad-h[data-q="MAS"] .quad-dot{background:var(--quad-mas);}
   .quad-h[data-q="INW"]{color:var(--quad-inw);} .quad-h[data-q="INW"] .quad-dot{background:var(--quad-inw);}
   .quad-h[data-q="DEO"]{color:var(--quad-deo);} .quad-h[data-q="DEO"] .quad-dot{background:var(--quad-deo);}
@@ -135,13 +142,16 @@
   .b-evergreen{font-size:.62rem;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:1px 6px;white-space:nowrap;}
   .b-quote{border:1px solid var(--line);background:var(--bg-sunken);color:var(--ink-soft);border-radius:999px;font-size:.65rem;padding:1px 7px;cursor:pointer;white-space:nowrap;}
   .b-quote:hover{border-color:var(--accent);color:var(--accent-ink);}
+  .pc-books{font-size:.62rem;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:1px 7px;white-space:nowrap;}
   .pc-id{font-size:.62rem;color:var(--ink-faint);}
   .pc-chev{font-size:.6rem;color:var(--ink-faint);}
+  .pc-day{font-size:.6rem;color:var(--ink-faint);white-space:nowrap;}
 
   .pcard-body{padding:0 15px 16px;border-top:1px solid var(--line-soft);margin-top:2px;padding-top:12px;}
   .pcard-body{animation:pcardIn .18s ease;}
   @keyframes pcardIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
   .core{font-size:.92rem;color:var(--ink);margin-bottom:12px;white-space:pre-wrap;}
+  .day-prog{font-size:.8rem;color:var(--ink-soft);background:var(--bg-sunken);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:12px;white-space:pre-wrap;}
   .action{font-size:.86rem;color:var(--ink-soft);background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 13px;margin-bottom:14px;white-space:pre-wrap;}
   .action b{color:var(--accent-ink);}
   .section-label{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--ink-faint);text-transform:uppercase;margin:14px 0 7px;}
@@ -166,6 +176,12 @@
   .root-cases.open{display:block;}
   .jump-link-btn,.jump-link{font-size:.76rem;color:var(--accent-ink);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;display:inline-block;margin-top:10px;}
 
+  .link-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .chip-book{font-size:.72rem;background:var(--bg-sunken);color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;}
+  .chip-jump{font-size:.72rem;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-block;}
+  .chip-jump:hover{background:var(--accent);color:#fff;}
+  .chip-thread{font-size:.68rem;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--ink-soft);cursor:pointer;}
+
   /* ---------- quotes tab ---------- */
   .qgroup-list{display:flex;flex-direction:column;gap:10px;}
   .qgroup{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow-sm);}
@@ -182,15 +198,146 @@
   .life-item .ldate{flex:none;font-size:.72rem;color:var(--ink-faint);padding-top:1px;white-space:nowrap;}
   .life-item .life-body{flex:1;min-width:0;}
   .life-member{color:var(--ink-faint);font-weight:600;}
+  .tl-part + .tl-part{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
+  .tl-part-quote{font-style:italic;}
+  .tl-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .tl-chip{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--ink-soft);background:var(--bg-elev);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;}
+  .tl-chip .tl-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .tl-chip.active{border-color:var(--ink-soft);color:var(--ink);font-weight:600;background:var(--bg-sunken);}
+  .tl-chip[data-tl-filter="life"] .tl-dot{background:var(--ink-faint);}
+  .tl-chip[data-tl-filter="health"] .tl-dot{background:var(--health-accent);}
+  .tl-chip[data-tl-filter="MAS"] .tl-dot{background:var(--quad-mas);}
+  .tl-chip[data-tl-filter="INW"] .tl-dot{background:var(--quad-inw);}
+  .tl-chip[data-tl-filter="DEO"] .tl-dot{background:var(--quad-deo);}
+  .tl-chip[data-tl-filter="LEG"] .tl-dot{background:var(--quad-leg);}
 
   .empty-hint{color:var(--ink-faint);font-size:.85rem;padding:40px 10px;text-align:center;}
   .search-hit-meta{font-size:.7rem;color:var(--ink-faint);margin-bottom:10px;}
+
+  /* ---------- book insight / analogy / scenario / internalization blocks ---------- */
+  .insight-block{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 14px;margin-bottom:8px;}
+  .insight-title{font-weight:700;font-size:.86rem;color:var(--accent-ink);margin-bottom:2px;}
+  .insight-src{font-size:.68rem;color:var(--ink-faint);margin-bottom:6px;}
+  .insight-mech{font-size:.84rem;color:var(--ink-soft);margin-bottom:6px;white-space:pre-wrap;}
+  .insight-ex{font-size:.82rem;color:var(--ink-soft);background:var(--bg-elev);border-radius:var(--radius-sm);padding:7px 10px;margin-bottom:6px;white-space:pre-wrap;}
+  .insight-ex b{color:var(--accent-ink);}
+  .insight-take{font-size:.83rem;color:var(--ink);font-weight:600;white-space:pre-wrap;}
+
+  .analogy-block{border-left:3px solid var(--quad-deo);background:color-mix(in srgb, var(--quad-deo) 12%, var(--bg-elev));border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 14px;margin-bottom:12px;}
+  .analogy-domain{font-weight:700;font-size:.82rem;color:var(--quad-deo);margin-bottom:4px;}
+  .analogy-text{font-size:.84rem;color:var(--ink-soft);white-space:pre-wrap;}
+
+  .scenario-block{border-left:3px solid var(--quad-leg);background:color-mix(in srgb, var(--quad-leg) 10%, var(--bg-elev));border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 14px;margin-bottom:12px;}
+  .scenario-case{font-size:.68rem;color:var(--ink-faint);font-weight:600;margin-bottom:4px;}
+  .scenario-text{font-size:.84rem;color:var(--ink-soft);margin-bottom:6px;white-space:pre-wrap;}
+  .scenario-q{font-size:.84rem;color:var(--ink);font-style:italic;white-space:pre-wrap;}
+  .scenario-hang{font-size:.7rem;color:var(--quad-leg);font-weight:700;margin-top:6px;}
+  .scenario-ans{font-size:.82rem;color:var(--ink-soft);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);white-space:pre-wrap;}
+
+  .internal-block{background:var(--bg-sunken);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:.84rem;}
+  .internal-block div{margin-bottom:4px;}
+  .internal-block b{color:var(--accent-ink);}
+
+  /* ---------- graph tab ---------- */
+  .graph-wrap{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:8px;box-shadow:var(--shadow-sm);}
+  .graph-wrap svg{width:100%;height:auto;display:block;}
+  .g-node{cursor:pointer;}
+  .g-node circle{stroke:var(--bg-elev);stroke-width:2px;}
+  .g-node text{font-size:10px;fill:var(--ink);pointer-events:none;}
+  .g-hub text{font-size:11px;font-weight:700;fill:var(--ink-soft);}
+  .g-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .g-legend-item{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--ink-soft);}
+  .g-legend-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .graph-hint{font-size:.76rem;color:var(--ink-faint);margin-top:8px;}
+  .cross-group{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm);}
+  .cross-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;}
+  .cross-group-books{font-weight:700;font-size:.86rem;color:var(--accent-ink);}
+  .xl-type-badge{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .xl-type-isomorphism{background:var(--quad-inw);color:var(--bg-elev);}
+  .xl-type-convergence{background:var(--quad-mas);color:var(--bg-elev);}
+  .xl-type-instance{background:var(--ink-faint);color:var(--bg-elev);}
+  .xl-type-chain{background:var(--quad-leg);color:var(--bg-elev);}
+  .xl-type-tension{background:var(--quad-deo);color:var(--bg-elev);}
+  .xl-type-complement{background:var(--accent);color:var(--bg-elev);}
+  .xl-law{font-size:.94rem;font-weight:700;color:var(--ink);line-height:1.55;padding:8px 10px;background:var(--bg-sunken);border-radius:var(--radius-sm);margin-bottom:8px;}
+  .xl-why{font-size:.84rem;color:var(--ink-soft);line-height:1.65;margin-bottom:12px;}
+  .xl-members-label{font-size:.72rem;color:var(--ink-faint);font-weight:700;margin-bottom:6px;}
+  .group-member{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin-bottom:8px;cursor:pointer;border-radius:0 var(--radius-sm) var(--radius-sm) 0;}
+  .group-member:last-child{margin-bottom:0;}
+  .group-member:hover{background:var(--bg-sunken);border-left-color:var(--accent);}
+  .group-member-head{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
+  .group-member-title{font-size:.82rem;color:var(--ink-faint);margin-bottom:4px;}
+  .group-member-core{font-size:.86rem;color:var(--ink);}
+  .group-member-ann{font-size:.82rem;color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:6px 9px;margin-top:6px;}
+
+  /* ---------- summary tab (书籍总结：用户 OneNote 原排版 + Claude 代写) ---------- */
+  /* 原文的红/蓝/紫/荧光高亮都是按白纸调的色，所以这张"纸"在深色模式下也保持白底，避免配色失真 */
+  .bs-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
+  .bs-head-title{font-weight:700;font-size:.95rem;}
+  .bs-head-meta{font-size:.72rem;color:var(--ink-faint);}
+  .bs-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.74rem;color:var(--ink-soft);background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;}
+  .bs-legend span{white-space:nowrap;}
+  .bs-legend .sw{display:inline-block;padding:0 5px;border-radius:3px;background:#fff;}
+  .bs-intro-wrap{margin-bottom:12px;}
+  .bs-intro-wrap > summary{cursor:pointer;font-size:.8rem;color:var(--ink-soft);padding:4px 0;}
+  .bs-sheet{background:#fff;color:#1b1b1b;border:1px solid #a3a3a3;border-radius:var(--radius-sm);font-family:KaiTi,"Kaiti SC",STKaiti,"楷体","AR PL UKai CN",serif;font-size:.93rem;line-height:1.6;overflow:hidden;}
+  .bs-sheet p{margin:0;}
+  .bs-sheet ul,.bs-sheet ol{margin:0;padding-left:1.6em;}
+  .bs-sheet ul:not([type]){list-style:none;}
+  .bs-sheet a{color:#0563C1;text-decoration:underline;}
+  .bs-sheet table{border-collapse:collapse;margin:4px 0;}
+  .bs-sheet td{border:1px solid #a3a3a3;padding:2px 5px;vertical-align:top;}
+  .bs-intro{padding:10px 12px;}
+  .bs-intro > div{overflow-x:auto;}
+  .bs-ico{font-style:normal;font-weight:700;margin-right:2px;}
+  .bs-ico-star{color:#F39C12;}
+  .bs-ico-ref{color:#2E86C1;}
+  .bs-img{max-width:100%;height:auto;display:block;margin:6px 0;}
+  .bs-row{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);border-top:1px solid #a3a3a3;}
+  .bs-row:first-child{border-top:none;}
+  .bs-cell{padding:5px 8px;min-width:0;overflow-wrap:anywhere;}
+  .bs-cell.bs-t{border-right:1px solid #a3a3a3;}
+  .bs-row.bs-l1{background:#92D050;}
+  .bs-row.bs-l1 .bs-t{font-weight:700;}
+  .bs-row.bs-l2{background:#FFFF00;}
+  .bs-group{margin:0;scroll-margin-top:236px;}
+  .bs-badge{display:inline-block;margin-top:4px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:.66rem;font-weight:600;line-height:1.4;border-radius:999px;padding:1px 7px;background:#ede7f6;color:#4a2f9b;border:1px solid #b39ddb;white-space:nowrap;}
+  .bs-row.by-claude .bs-t{box-shadow:inset 3px 0 #7e57c2;}
+  .bs-note{display:block;margin-top:3px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:.64rem;color:#6b6b6b;line-height:1.35;}
+  .bs-lib{display:inline-block;margin-top:5px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:.66rem;color:#1b4a3c;background:#e3ece7;border-radius:999px;padding:1px 8px;cursor:pointer;white-space:nowrap;}
+  .bs-lib:hover{background:#2f6b57;color:#fff;}
+  @media (max-width:640px){
+    .bs-row{grid-template-columns:minmax(0,1fr);}
+    .bs-cell.bs-t{border-right:none;}
+    .bs-row.bs-book .bs-t{background:#f3f5f3;border-bottom:1px dashed #c9cfca;}
+    .bs-row.bs-l1 .bs-b:empty,.bs-row.bs-l2 .bs-b:empty{display:none;}
+  }
+
+  /* ---------- books tab ---------- */
+  .book-doc-group{margin-bottom:20px;}
+  .book-doc-h{font-size:.86rem;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .book-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:6px;}
+  .book-status{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line);}
+  .book-status.distilled{background:var(--recent);}
+  .book-status.in-progress{background:var(--star);}
+  .book-title{font-weight:600;font-size:.86rem;}
+  .book-author{font-size:.72rem;color:var(--ink-faint);margin-left:6px;}
+  .book-links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+  .book-link{font-size:.68rem;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 9px;cursor:pointer;white-space:nowrap;}
 
   /* ---------- editable ---------- */
   .editable{border-radius:4px;}
   body.edit-mode .editable{cursor:text;outline:1px dashed transparent;}
   body.edit-mode .editable:hover{outline-color:var(--line);background:var(--bg-sunken);}
   body.edit-mode .editable:focus{outline:1px solid var(--accent);background:var(--bg-elev);}
+
+  /* ---------- floating cross-tab back button ---------- */
+  .nav-back-btn{position:fixed;right:16px;bottom:16px;z-index:26;display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow);cursor:pointer;}
+  .nav-back-btn:hover{opacity:.9;}
+  .nav-back-btn[hidden]{display:none;}
+  .nav-back-btn .nbb-arrow{font-size:.95rem;}
+  body.edit-mode .nav-back-btn{bottom:170px;}
+  @media (max-width:480px){ .nav-back-btn{right:12px;bottom:12px;padding:9px 13px;font-size:.78rem;} body.edit-mode .nav-back-btn{bottom:170px;} }
 
   /* ---------- fixed edit toolbar ---------- */
   .edit-toolbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg-elev);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:10px 16px;}
@@ -211,9 +358,16 @@
   <header class="top">
     <div class="top-inner">
       <div class="title-row">
-        <div>
-          <h1 id="site-title">个人思维操作系统</h1>
-          <span class="sub" id="site-sub"></span>
+        <div class="title-groups">
+          <div class="title-group">
+            <h1>🧠 个人思维操作系统</h1>
+            <span class="sub" id="site-sub-mindos"></span>
+          </div>
+          <span class="title-sep">·</span>
+          <div class="title-group">
+            <h1>📚 读书宇宙</h1>
+            <span class="sub" id="site-sub-bookos"></span>
+          </div>
         </div>
         <div class="head-actions">
           <button class="icon-btn" id="edit-mode-btn" title="开关编辑模式：修改文字 / 高亮 / 标星">🖊 编辑</button>
@@ -221,20 +375,35 @@
         </div>
       </div>
       <div class="controls">
-        <div class="search-box"><input id="search" type="text" placeholder="搜索关键词 / 原话 / 案例…" /></div>
+        <div class="search-box"><input id="search" type="text" placeholder="搜索关键词 / 原话 / 书名 / 论点…" /></div>
         <button class="toggle-pill" id="recent-toggle"><span class="dot"></span>只看近 3–4 年</button>
         <button class="toggle-pill" id="star-toggle"><span class="dot star-dot">★</span>只看重点</button>
+        <span class="stat-pill" id="stat-pill" hidden></span>
       </div>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="kb">思维库</button>
-        <button class="tab" data-tab="quotes">原话集</button>
-        <button class="tab" data-tab="life">生活记录</button>
+        <div class="tab-group">
+          <button class="tab active" data-tab="kb">思维库</button>
+          <button class="tab" data-tab="quotes">原话集</button>
+          <button class="tab" data-tab="timeline">时间线记录</button>
+        </div>
+        <div class="tab-divider"></div>
+        <div class="tab-group">
+          <button class="tab" data-tab="summary">书籍总结</button>
+          <button class="tab" data-tab="pyramid">普世智金字塔</button>
+          <button class="tab" data-tab="library">读书思维库</button>
+          <button class="tab" data-tab="graph">关联图谱</button>
+          <button class="tab" data-tab="books">书籍索引</button>
+        </div>
       </div>
     </div>
     <div class="quickjump" id="quickjump" hidden></div>
   </header>
   <main id="main"></main>
 </div>
+
+<button class="nav-back-btn" id="nav-back-btn" hidden title="返回跳转前的阅读位置">
+  <span class="nbb-arrow" aria-hidden="true">↩</span><span id="nav-back-label">返回上一页</span>
+</button>
 
 <div class="edit-toolbar" id="edit-toolbar" hidden>
   <div class="et-row">
@@ -261,18 +430,26 @@
 </div>
 
 <script type="application/json" id="mind-os-data">__MIND_OS_DATA__</script>
+<script type="application/json" id="book-os-data">__BOOK_OS_DATA__</script>
+<script type="application/json" id="book-summaries-data">__BOOK_SUMMARIES_DATA__</script>
 <script>
 (function(){
   var DATA = JSON.parse(document.getElementById('mind-os-data').textContent);
-  var state = { tab:'kb', search:'', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null };
+  var BOOKS = JSON.parse(document.getElementById('book-os-data').textContent);
+  var SUMMARIES = JSON.parse(document.getElementById('book-summaries-data').textContent);
+  var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', pyramid:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
+  var TIMELINE_START = DATA.meta.timelineStart || '2017-09-25';
+  var state = { tab:'kb', search:'', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
 
   var $ = function(sel, el){ return (el||document).querySelector(sel); };
   var main = $('#main');
   var quickjumpEl = $('#quickjump');
   var searchInput = $('#search');
+  var navBackBtn = $('#nav-back-btn');
+  var navBackLabel = $('#nav-back-label');
 
-  $('#site-title').textContent = DATA.meta.title || '个人思维操作系统';
-  $('#site-sub').textContent = DATA.meta.subtitle || '';
+  $('#site-sub-mindos').textContent = DATA.meta.subtitle || '';
+  $('#site-sub-bookos').textContent = BOOKS.meta.subtitle || '';
 
   function esc(s){
     return (s||'').replace(/[&<>"']/g, function(c){
@@ -281,12 +458,18 @@
   }
   function matchText(hay, needle){ return hay && hay.toLowerCase().indexOf(needle) !== -1; }
 
-  // ---------- local edit overlay (no cloud storage capability granted to this session:
-  // edits persist per-browser via localStorage; 导出/导入 bridges across devices) ----------
+  // ---------- local edit overlay (shared across both systems; one-time migration from the
+  // two systems' pre-merge separate localStorage keys so existing highlights/stars survive) ----------
   var overlay = {};
-  try{ overlay = JSON.parse(localStorage.getItem('mindos-edits-v1')||'{}'); }catch(e){ overlay = {}; }
+  try{ overlay = JSON.parse(localStorage.getItem('kos-edits-v1')||'{}'); }catch(e){ overlay = {}; }
+  if(!localStorage.getItem('kos-edits-v1')){
+    var legacy = {};
+    try{ Object.assign(legacy, JSON.parse(localStorage.getItem('mindos-edits-v1')||'{}')); }catch(e){}
+    try{ Object.assign(legacy, JSON.parse(localStorage.getItem('bookos-edits-v1')||'{}')); }catch(e){}
+    if(Object.keys(legacy).length){ overlay = legacy; }
+  }
   function saveOverlay(){
-    try{ localStorage.setItem('mindos-edits-v1', JSON.stringify(overlay)); }catch(e){}
+    try{ localStorage.setItem('kos-edits-v1', JSON.stringify(overlay)); }catch(e){}
   }
   var FALLBACK = {};
   function fieldHTML(key, plain){
@@ -360,10 +543,10 @@
   // ---------- theme ----------
   var themeBtn = $('#theme-btn');
   function applyTheme(t){
-    if(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('mindos-theme', t); }
-    else { document.documentElement.removeAttribute('data-theme'); localStorage.removeItem('mindos-theme'); }
+    if(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('kos-theme', t); }
+    else { document.documentElement.removeAttribute('data-theme'); localStorage.removeItem('kos-theme'); }
   }
-  var savedTheme = localStorage.getItem('mindos-theme');
+  var savedTheme = localStorage.getItem('kos-theme') || localStorage.getItem('mindos-theme') || localStorage.getItem('bookos-theme');
   if(savedTheme) applyTheme(savedTheme);
   themeBtn.addEventListener('click', function(){
     var cur = document.documentElement.getAttribute('data-theme');
@@ -426,7 +609,7 @@
     try{
       var blob = new Blob([text], {type:'application/json'});
       var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'mindos-edits-' + todayStr() + '.json';
+      var a = document.createElement('a'); a.href = url; a.download = 'kos-edits-' + todayStr() + '.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
     }catch(e){ alert('导出失败：' + (e && e.message || e)); }
@@ -434,7 +617,7 @@
   function exportEdits(){
     var payload = JSON.stringify(overlay, null, 2);
     if(window.claude && window.claude.downloads){
-      window.claude.downloads.save({filename:'mindos-edits-' + todayStr() + '.json', data: payload}).catch(function(){
+      window.claude.downloads.save({filename:'kos-edits-' + todayStr() + '.json', data: payload}).catch(function(){
         fallbackDownload(payload);
       });
     } else {
@@ -459,7 +642,7 @@
     this.value = '';
   });
   function resetEdits(){
-    if(!confirm('确定清空本机保存的全部编辑（文字修改/高亮/标星）吗？此操作不可撤销，建议先导出备份。')) return;
+    if(!confirm('确定清空本机保存的全部编辑（文字修改/高亮/标星，含日记与读书宇宙两边）吗？此操作不可撤销，建议先导出备份。')) return;
     overlay = {};
     saveOverlay();
     render();
@@ -509,8 +692,18 @@
 
   function principleById(id){ return DATA.principles.find(function(p){ return p.id === id; }); }
   function quadrantById(id){ return DATA.quadrants.find(function(q){ return q.id === id; }); }
+  function truthById(id){ return BOOKS.universalTruths.find(function(t){ return t.id === id; }); }
+  function bookById(id){ return BOOKS.books.find(function(b){ return b.id === id; }); }
+  function threadById(id){ return BOOKS.threads.find(function(t){ return t.id === id; }); }
+  function libById(id){ return (BOOKS.library || []).find(function(e){ return e.id === id; }); }
   function principlesOf(qid, scid){
     return DATA.principles.filter(function(p){ return p.quadrant === qid && (!scid || p.subcat === scid); });
+  }
+  function truthsOf(qid, scid){
+    return BOOKS.universalTruths.filter(function(t){ return t.quadrant === qid && (!scid || t.subcat === scid); });
+  }
+  function libraryOf(qid, scid){
+    return (BOOKS.library || []).filter(function(e){ return e.quadrant === qid && (!scid || e.subcat === scid); });
   }
   function isRecentEnough(p){
     return p.recency === 'recent' || p.recency === 'mixed' || p.recency === 'evergreen';
@@ -526,6 +719,28 @@
     for(var i = 0; i < quotes.length; i++){ if(matchText(effectiveText(p.id + '::quote::' + i, quotes[i].text), q)) return true; }
     var cases = p.cases || [];
     for(var j = 0; j < cases.length; j++){ if(matchText(effectiveText(p.id + '::case::' + j, cases[j].text), q)) return true; }
+    return false;
+  }
+
+  function truthMatchesSearch(t, q){
+    if(matchText(effectiveText(t.id + '::title', t.title), q)) return true;
+    if(matchText(effectiveText(t.id + '::keyword', t.keyword), q)) return true;
+    if(matchText(effectiveText(t.id + '::core', t.core), q)) return true;
+    var books = (t.books || []).map(bookById).filter(Boolean);
+    for(var i=0;i<books.length;i++){ if(matchText(books[i].title.toLowerCase(), q)) return true; }
+    var insights = t.insights || [];
+    for(var j=0;j<insights.length;j++){ if(matchText((insights[j].title||'').toLowerCase(), q)) return true; }
+    return false;
+  }
+
+  function libMatchesSearch(e, q){
+    if(matchText(effectiveText(e.id + '::title', e.title), q)) return true;
+    if(matchText(effectiveText(e.id + '::keyword', e.keyword), q)) return true;
+    if(matchText(effectiveText(e.id + '::core', e.core), q)) return true;
+    if(matchText(effectiveText(e.id + '::annotation', e.annotation), q)) return true;
+    if(e.quote && matchText(e.quote.toLowerCase(), q)) return true;
+    var b = bookById(e.book);
+    if(b && matchText(b.title.toLowerCase(), q)) return true;
     return false;
   }
 
@@ -558,6 +773,15 @@
       ctxToggleHTML(ctxKey, qt.context) + '</div>';
   }
 
+  function bookRefChipsHTML(p){
+    var refs = p.bookRefs || [];
+    if(!refs.length) return '';
+    var chips = refs.map(function(ref){
+      return '<span class="chip-jump" data-jump-pyramid="' + ref + '">📚 读书宇宙 ' + esc(ref) + ' →</span>';
+    }).join('');
+    return '<div class="link-chips">' + chips + '</div>';
+  }
+
   function pcardDetailHTML(p){
     var quotes = p.quotes || [];
     var cases = p.cases || [];
@@ -579,6 +803,7 @@
         '<button class="root-toggle" data-id="' + p.id + '">' + (rootOpen ? '收起旧年案例 ▲' : '展开旧年案例 ▼') + '</button>' +
         '<div class="root-cases' + (rootOpen ? ' open' : '') + '">' + rootHTML + '</div>' : '') +
       (quotes.length ? '<button class="jump-link" data-jump-quotes="' + p.id + '">在原话集中查看这条的全部原话 →</button>' : '') +
+      bookRefChipsHTML(p) +
       '</div>';
   }
 
@@ -606,26 +831,161 @@
       '</article>';
   }
 
-  function sectionForSubcat(quad, sc, list){
+  // ---------- book: insight / analogy / scenario / internalization / chips ----------
+  function insightHTML(ins, idx){
+    return '<div class="insight-block">' +
+      '<div class="insight-title">' + (idx+1) + '. ' + esc(ins.title) + '</div>' +
+      (ins.source ? '<div class="insight-src">Source：' + esc(ins.source) + '</div>' : '') +
+      (ins.mechanism ? '<div class="insight-mech">' + esc(ins.mechanism) + '</div>' : '') +
+      (ins.example ? '<div class="insight-ex"><b>例如：</b>' + esc(ins.example) + '</div>' : '') +
+      (ins.takeaway ? '<div class="insight-take">洞察：' + esc(ins.takeaway) + '</div>' : '') +
+      '</div>';
+  }
+  function analogyHTML(a){
+    if(!a || !a.text) return '';
+    return '<div class="section-label">🔗 突触连接（跨学科跳跃）</div>' +
+      '<div class="analogy-block"><div class="analogy-domain">' + esc(a.domain||'') + '</div>' +
+      '<div class="analogy-text">' + esc(a.text) + '</div></div>';
+  }
+  function scenarioHTML(s){
+    if(!s || !s.caseText) return '';
+    return '<div class="section-label">⚔️ 场景模拟</div>' +
+      '<div class="scenario-block">' +
+      (s.caseRef ? '<div class="scenario-case mono">Case · ' + esc(s.caseRef) + '</div>' : '') +
+      '<div class="scenario-text">' + esc(s.caseText) + '</div>' +
+      (s.question ? '<div class="scenario-q">' + esc(s.question) + '</div>' : '') +
+      (s.hanging ? '<div class="scenario-hang">⏳ 悬挂问题，留待下一次学习回收</div>' : '') +
+      (s.answer ? '<div class="scenario-ans">' + esc(s.answer) + '</div>' : '') +
+      '</div>';
+  }
+  function internalHTML(i){
+    if(!i) return '';
+    var rows = '';
+    if(i.identity) rows += '<div><b>身份　</b>' + esc(i.identity) + '</div>';
+    if(i.mantra) rows += '<div><b>咒语　</b>' + esc(i.mantra) + '</div>';
+    if(i.futureApplication) rows += '<div><b>未来应用　</b>' + esc(i.futureApplication) + '</div>';
+    if(!rows) return '';
+    return '<div class="section-label">📝 我的内化</div><div class="internal-block">' + rows + '</div>';
+  }
+  function truthLinkChipsHTML(t){
+    var chips = '';
+    (t.books || []).forEach(function(bid){
+      var b = bookById(bid);
+      if(b) chips += '<span class="chip-book" data-jump-books>📚 ' + esc(b.title) + '</span>';
+    });
+    (t.mindOsRefs || []).forEach(function(ref){
+      chips += '<span class="chip-jump" data-jump-kb="' + ref + '">🔗 日记 ' + esc(ref) + ' →</span>';
+    });
+    (t.threads || []).forEach(function(tid){
+      var th = threadById(tid);
+      if(th) chips += '<span class="chip-thread">🧵 ' + esc(th.name) + '</span>';
+    });
+    return chips ? '<div class="link-chips">' + chips + '</div>' : '';
+  }
+  function truthDetailHTML(t){
+    var coreKey = t.id + '::core';
+    var insights = (t.insights || []).map(function(ins, idx){ return insightHTML(ins, idx); }).join('');
+    return '<div class="pcard-body">' +
+      '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, t.core) + '</div>' +
+      (t.dayProgression ? '<div class="day-prog">Day 递进　' + esc(t.dayProgression) + '</div>' : '') +
+      (insights ? '<div class="section-label">💡 核心洞察</div>' + insights : '') +
+      analogyHTML(t.crossDomainAnalogy) +
+      scenarioHTML(t.scenario) +
+      internalHTML(t.internalization) +
+      truthLinkChipsHTML(t) +
+      '</div>';
+  }
+  function truthCardHTML(t){
+    var starred = isStarred(t.id);
+    var expanded = !!state.expanded[t.id];
+    var bookCount = (t.books || []).length;
+    return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + t.id + '">' +
+      '<div class="pcard-head" data-id="' + t.id + '" tabindex="0">' +
+        '<button class="star-btn" data-id="' + t.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +
+        '<div class="pcard-head-text">' +
+          '<div class="pc-kw editable" data-key="' + t.id + '::keyword">' + fieldHTML(t.id + '::keyword', t.keyword) + '</div>' +
+          '<div class="pc-title editable" data-key="' + t.id + '::title">' + fieldHTML(t.id + '::title', t.title) + '</div>' +
+        '</div>' +
+        '<div class="pc-meta">' +
+          (bookCount ? '<span class="pc-books">📚 ' + bookCount + '</span>' : '') +
+          (t.dayLabel ? '<span class="pc-day mono">' + esc(t.dayLabel) + '</span>' : '') +
+          '<span class="pc-id mono">' + t.id + '</span>' +
+          '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
+        '</div>' +
+      '</div>' +
+      (expanded ? truthDetailHTML(t) : '') +
+      '</article>';
+  }
+
+  // ---------- 读书思维库 library entries: comprehensive per-book distillation ----------
+  function libRelatedChipsHTML(e){
+    var chips = '';
+    var b = bookById(e.book);
+    if(b) chips += '<span class="chip-book" data-jump-books>📖 ' + esc(b.title) + '</span>';
+    var seen = {};
+    (libAdjacency()[e.id] || []).forEach(function(xl){
+      var meta = XL_TYPE_META[xl.type] || { emoji: '🔗' };
+      xl.members.forEach(function(rid){
+        if(rid === e.id || seen[rid]) return;
+        var r = libById(rid);
+        if(!r) return;
+        seen[rid] = true;
+        chips += '<span class="chip-jump" data-jump-library="' + rid + '" title="' + esc(xl.law) + '">' + meta.emoji + ' ' + esc(r.keyword || rid) + ' →</span>';
+      });
+    });
+    return chips ? '<div class="link-chips">' + chips + '</div>' : '';
+  }
+  function libDetailHTML(e){
+    var coreKey = e.id + '::core';
+    var annKey = e.id + '::annotation';
+    return '<div class="pcard-body">' +
+      '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, e.core) + '</div>' +
+      (e.quote ? '<div class="quote-block"><div class="qtext">' + esc(e.quote) + '</div></div>' : '') +
+      (e.annotation ? '<div class="action"><b>🖊 我的批注　</b><span class="editable" data-key="' + annKey + '">' + fieldHTML(annKey, e.annotation) + '</span></div>' : '') +
+      libRelatedChipsHTML(e) +
+      '</div>';
+  }
+  function libCardHTML(e){
+    var starred = isStarred(e.id);
+    var expanded = !!state.expanded[e.id];
+    var b = bookById(e.book);
+    return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + e.id + '">' +
+      '<div class="pcard-head" data-id="' + e.id + '" tabindex="0">' +
+        '<button class="star-btn" data-id="' + e.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +
+        '<div class="pcard-head-text">' +
+          '<div class="pc-kw editable" data-key="' + e.id + '::keyword">' + fieldHTML(e.id + '::keyword', e.keyword) + '</div>' +
+          '<div class="pc-title editable" data-key="' + e.id + '::title">' + fieldHTML(e.id + '::title', e.title) + '</div>' +
+        '</div>' +
+        '<div class="pc-meta">' +
+          (b ? '<span class="pc-books" title="' + esc(b.title) + '">📖 ' + esc(b.title.length > 6 ? b.title.slice(0,6)+'…' : b.title) + '</span>' : '') +
+          '<span class="pc-id mono">' + e.id + '</span>' +
+          '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
+        '</div>' +
+      '</div>' +
+      (expanded ? libDetailHTML(e) : '') +
+      '</article>';
+  }
+
+  // ---------- shared: quadrant/subcat/cluster section renderer (used by both KB and Pyramid) ----------
+  function sectionForSubcat(quad, sc, list, cardRenderer){
     var id = 'sc-' + quad.id + '-' + sc.id;
     var clusterDefs = (sc.clusters && sc.clusters.length) ? sc.clusters : [{id: null, name: null}];
     var byCluster = {};
-    list.forEach(function(p){
-      var cid = p.cluster || '_none';
-      (byCluster[cid] = byCluster[cid] || []).push(p);
+    list.forEach(function(item){
+      var cid = item.cluster || '_none';
+      (byCluster[cid] = byCluster[cid] || []).push(item);
     });
     var groupsHTML = '';
     clusterDefs.forEach(function(cl){
       var items = byCluster[cl.id || '_none'] || [];
       if(!items.length) return;
       groupsHTML += (cl.name ? '<div class="cluster-h">' + esc(cl.name) + '</div>' : '') +
-        '<div class="card-grid">' + items.map(principleCardHTML).join('') + '</div>';
+        '<div class="card-grid">' + items.map(cardRenderer).join('') + '</div>';
     });
-    // 兜底：万一有条目没有 cluster 字段或不在已定义的簇里，也不能漏渲染
     var assignedIds = {};
-    clusterDefs.forEach(function(cl){ (byCluster[cl.id || '_none'] || []).forEach(function(p){ assignedIds[p.id] = true; }); });
-    var orphans = list.filter(function(p){ return !assignedIds[p.id]; });
-    if(orphans.length) groupsHTML += '<div class="card-grid">' + orphans.map(principleCardHTML).join('') + '</div>';
+    clusterDefs.forEach(function(cl){ (byCluster[cl.id || '_none'] || []).forEach(function(item){ assignedIds[item.id] = true; }); });
+    var orphans = list.filter(function(item){ return !assignedIds[item.id]; });
+    if(orphans.length) groupsHTML += '<div class="card-grid">' + orphans.map(cardRenderer).join('') + '</div>';
     return '<section class="subcat-section" id="' + id + '">' +
       '<h3 class="subcat-h"><span class="sc-name">' + esc(sc.name) + '</span><span class="sc-count mono">' + list.length + ' 条</span></h3>' +
       groupsHTML +
@@ -639,6 +999,18 @@
     if(q) list = list.filter(function(p){ return principleMatchesSearch(p, q); });
     return list;
   }
+  function filteredTruths(qid, scid, q){
+    var list = truthsOf(qid, scid);
+    if(state.starOnly) list = list.filter(function(t){ return isStarred(t.id); });
+    if(q) list = list.filter(function(t){ return truthMatchesSearch(t, q); });
+    return list;
+  }
+  function filteredLibrary(qid, scid, q){
+    var list = libraryOf(qid, scid);
+    if(state.starOnly) list = list.filter(function(e){ return isStarred(e.id); });
+    if(q) list = list.filter(function(e){ return libMatchesSearch(e, q); });
+    return list;
+  }
 
   // ---------- render: KB tab ----------
   function renderKB(){
@@ -649,7 +1021,7 @@
       quad.subcats.forEach(function(sc){
         var list = filteredList(quad.id, sc.id, q);
         if(!list.length) return;
-        quadHTML += sectionForSubcat(quad, sc, list);
+        quadHTML += sectionForSubcat(quad, sc, list, principleCardHTML);
       });
       if(quadHTML) html += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
     });
@@ -685,45 +1057,441 @@
   }
 
   // ---------- render: life tab ----------
-  function renderLife(){
-    var list = (DATA.lifeRecords || []).map(function(x, i){ return {rec: x, idx: i}; });
-    var health = (DATA.healthLog || []).map(function(x, i){ return {rec: x, idx: i}; });
-    var q = state.search.toLowerCase();
-    if(q){
-      list = list.filter(function(o){ return matchText(effectiveText('life::' + o.idx, o.rec.text), q); });
-      health = health.filter(function(o){ return matchText(effectiveText('health::' + o.idx, o.rec.note), q) || matchText(o.rec.member, q); });
-    }
-    list.sort(function(a, b){ return (b.rec.date || '').localeCompare(a.rec.date || ''); });
-    health.sort(function(a, b){ return (b.rec.date || '').localeCompare(a.rec.date || ''); });
-
-    var healthHTML = '';
-    if(health.length){
-      healthHTML = '<div class="life-year">🩺 全家健康追踪</div><div class="life-list" style="margin-top:0;">' +
-        health.map(function(o){
-          var key = 'health::' + o.idx;
-          var ctxKey = key + '::ctx';
-          return '<div class="life-item"><span class="ldate mono">' + esc(o.rec.date || '') + '</span>' +
-            '<div class="life-body"><span class="life-member">' + esc(o.rec.member || '') + '</span>　<span class="editable" data-key="' + key + '">' + fieldHTML(key, o.rec.note) + '</span>' +
-            ctxToggleHTML(ctxKey, o.rec.context) + '</div></div>';
-        }).join('') + '</div>';
-    }
-    if(!list.length && !health.length){ main.innerHTML = '<div class="empty-hint">生活记录还在陆续补充中，或没有匹配结果。</div>'; return; }
-    var byYear = {};
-    list.forEach(function(o){ var y = (o.rec.date || '未知').slice(0, 4); (byYear[y] = byYear[y] || []).push(o); });
-    var years = Object.keys(byYear).sort().reverse();
-    var lifeHTML = years.length ? ('<div class="life-list">' + years.map(function(y){
-      return '<div class="life-year">' + y + '</div>' + byYear[y].map(function(o){
-        var key = 'life::' + o.idx;
-        var ctxKey = key + '::ctx';
-        return '<div class="life-item"><span class="ldate mono">' + esc(o.rec.date || '') + '</span>' +
-          '<div class="life-body"><span class="editable" data-key="' + key + '">' + fieldHTML(key, o.rec.text) + '</span>' +
-          ctxToggleHTML(ctxKey, o.rec.context) + '</div></div>';
+  // ---------- timeline: unified, color-coded merge of lifeRecords + every dated principle
+  // quote/case (from TIMELINE_START onward) — "life" rows are plain diary flow, "insight" rows
+  // are the same excerpts already curated into 思维库, tinted by which quadrant they belong to.
+  function parseDateTuple(s){
+    if(!s) return null;
+    var m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(s);
+    if(!m) return null;
+    return [parseInt(m[1], 10), m[2] ? parseInt(m[2], 10) : 1, m[3] ? parseInt(m[3], 10) : 1];
+  }
+  function dateTupleCompare(a, b){
+    for(var i = 0; i < 3; i++){ if(a[i] !== b[i]) return a[i] - b[i]; }
+    return 0;
+  }
+  var TL_CATEGORIES = [
+    { id: 'life', label: '生活记录' },
+    { id: 'health', label: '健康追踪' },
+    { id: 'MAS', label: null }, { id: 'INW', label: null }, { id: 'DEO', label: null }, { id: 'LEG', label: null }
+  ];
+  function timelineItemCategory(it){
+    return it.kind === 'insight' ? it.quadrant : it.kind;
+  }
+  function collectTimelineItems(){
+    var items = [];
+    (DATA.lifeRecords || []).forEach(function(rec, idx){
+      items.push({ date: rec.date, kind: 'life', text: rec.text, context: rec.context,
+        key: 'life::' + idx, ctxKey: 'life::' + idx + '::ctx' });
+    });
+    (DATA.healthLog || []).forEach(function(rec, idx){
+      var key = 'health::' + idx;
+      items.push({ date: rec.date, kind: 'health', text: rec.note, context: rec.context, member: rec.member,
+        key: key, ctxKey: key + '::ctx' });
+    });
+    DATA.principles.forEach(function(p){
+      // A quote and a case dated the same day are almost always the same diary moment seen
+      // twice (verbatim excerpt + distilled reflection) — group same-principle/same-date
+      // quotes+cases into one timeline card instead of two near-identical ones, so reading the
+      // timeline doesn't mean re-reading the same day's insight back to back.
+      var byDate = {};
+      (p.quotes || []).forEach(function(qt, idx){
+        var key = p.id + '::quote::' + idx;
+        (byDate[qt.date] = byDate[qt.date] || []).push({ type: 'quote', text: qt.text, context: qt.context, key: key, ctxKey: key + '::ctx' });
+      });
+      (p.cases || []).forEach(function(c, idx){
+        var key = p.id + '::case::' + idx;
+        (byDate[c.date] = byDate[c.date] || []).push({ type: 'case', text: c.text, context: c.context, key: key, ctxKey: key + '::ctx' });
+      });
+      Object.keys(byDate).forEach(function(date){
+        var parts = byDate[date].slice().sort(function(a, b){ return a.type === b.type ? 0 : (a.type === 'quote' ? -1 : 1); });
+        items.push({ date: date, kind: 'insight', quadrant: p.quadrant, principleId: p.id, keyword: p.keyword, parts: parts });
+      });
+    });
+    var cutoff = parseDateTuple(TIMELINE_START);
+    return items.filter(function(it){
+      var dt = parseDateTuple(it.date);
+      return dt && cutoff && dateTupleCompare(dt, cutoff) >= 0;
+    });
+  }
+  function timelineItemHTML(it){
+    if(it.kind === 'insight'){
+      var qColor = 'var(--quad-' + it.quadrant.toLowerCase() + ')';
+      var partsHTML = it.parts.map(function(part){
+        return '<div class="tl-part' + (part.type === 'quote' ? ' tl-part-quote' : '') + '">' +
+          '<span class="editable" data-key="' + part.key + '">' + fieldHTML(part.key, part.text) + '</span>' +
+          ctxToggleHTML(part.ctxKey, part.context) +
+        '</div>';
       }).join('');
-    }).join('') + '</div>') : '';
-    main.innerHTML = healthHTML + lifeHTML;
+      return '<div class="life-item insight" style="border-left:3px solid ' + qColor + ';background:color-mix(in srgb, ' + qColor + ' 9%, var(--life-bg));">' +
+        '<span class="ldate mono">' + esc(it.date || '') + '</span>' +
+        '<div class="life-body">' +
+          '<span class="chip-jump" data-jump-kb="' + it.principleId + '" style="margin-right:6px;">💡 ' + esc(it.keyword) + '</span>' +
+          partsHTML +
+        '</div></div>';
+    }
+    if(it.kind === 'health'){
+      return '<div class="life-item insight" style="border-left:3px solid var(--health-accent);background:color-mix(in srgb, var(--health-accent) 9%, var(--life-bg));">' +
+        '<span class="ldate mono">' + esc(it.date || '') + '</span>' +
+        '<div class="life-body"><span class="life-member">🩺 ' + esc(it.member || '') + '</span>　<span class="editable" data-key="' + it.key + '">' + fieldHTML(it.key, it.text) + '</span>' +
+        ctxToggleHTML(it.ctxKey, it.context) + '</div></div>';
+    }
+    return '<div class="life-item"><span class="ldate mono">' + esc(it.date || '') + '</span>' +
+      '<div class="life-body"><span class="editable" data-key="' + it.key + '">' + fieldHTML(it.key, it.text) + '</span>' +
+      ctxToggleHTML(it.ctxKey, it.context) + '</div></div>';
+  }
+  function renderTimelineLegend(){
+    return '<div class="tl-legend">' + TL_CATEGORIES.map(function(c){
+      var label = c.label || (DATA.quadrants.filter(function(q){ return q.id === c.id; })[0] || {}).name || c.id;
+      return '<button class="tl-chip' + (state.timelineCategory === c.id ? ' active' : '') + '" data-tl-filter="' + c.id + '">' +
+        '<span class="tl-dot"></span>' + esc(label) + '</button>';
+    }).join('') + '</div>';
+  }
+  function renderTimeline(){
+    var q = state.search.toLowerCase();
+    var items = collectTimelineItems();
+    if(q) items = items.filter(function(it){
+      if(it.parts) return it.parts.some(function(part){ return matchText(effectiveText(part.key, part.text), q); }) || (it.keyword && matchText(it.keyword.toLowerCase(), q));
+      return matchText(effectiveText(it.key, it.text), q) || (it.member && matchText(it.member, q));
+    });
+    if(state.recentOnly){
+      var eraStart = DATA.meta.primaryEraStart || 2022;
+      items = items.filter(function(it){ var dt = parseDateTuple(it.date); return dt && dt[0] >= eraStart; });
+    }
+    if(state.timelineCategory) items = items.filter(function(it){ return timelineItemCategory(it) === state.timelineCategory; });
+    items.sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); });
+
+    var legendHTML = renderTimelineLegend();
+    if(!items.length){ main.innerHTML = legendHTML + '<div class="empty-hint">时间线还在陆续补充中，或没有匹配结果。</div>'; return; }
+    var byYear = {};
+    items.forEach(function(it){ var y = (it.date || '未知').slice(0, 4); (byYear[y] = byYear[y] || []).push(it); });
+    var years = Object.keys(byYear).sort().reverse();
+    var timelineHTML = '<div class="life-list">' + years.map(function(y){
+      return '<div class="life-year">' + y + '</div>' + byYear[y].map(timelineItemHTML).join('');
+    }).join('') + '</div>';
+    main.innerHTML = legendHTML + timelineHTML;
   }
 
-  // ---------- quick-jump rail ----------
+  // ---------- render: pyramid tab ----------
+  function renderPyramid(){
+    var q = state.search.toLowerCase();
+    var html = '';
+    BOOKS.quadrants.forEach(function(quad){
+      var quadHTML = '';
+      quad.subcats.forEach(function(sc){
+        var list = filteredTruths(quad.id, sc.id, q);
+        if(!list.length) return;
+        quadHTML += sectionForSubcat(quad, sc, list, truthCardHTML);
+      });
+      if(quadHTML) html += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
+    });
+    main.innerHTML = html || '<div class="empty-hint">这里还没有收录的普世智条目，或没有匹配结果。随着新一天的 Mind Card 融入，这里会持续增多。</div>';
+  }
+
+  // ---------- render: library tab ----------
+  function renderLibrary(){
+    var q = state.search.toLowerCase();
+    var html = '';
+    BOOKS.quadrants.forEach(function(quad){
+      var quadHTML = '';
+      quad.subcats.forEach(function(sc){
+        var list = filteredLibrary(quad.id, sc.id, q);
+        if(!list.length) return;
+        quadHTML += sectionForSubcat(quad, sc, list, libCardHTML);
+      });
+      if(quadHTML) html += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
+    });
+    main.innerHTML = html || '<div class="empty-hint">读书思维库还没有收录条目，或没有匹配结果。</div>';
+  }
+
+  // ---------- render: graph tab (two modes: 思维库全景 comprehensive map, 金字塔主线 thread constellation) ----------
+  function graphModeSwitchHTML(){
+    return '<div class="controls" style="margin:0 0 12px;">' +
+      '<button class="tab' + (state.graphMode==='library'?' active':'') + '" data-graph-mode="library" style="background:' + (state.graphMode==='library'?'var(--bg-elev)':'transparent') + '">思维库全景</button>' +
+      '<button class="tab' + (state.graphMode==='thread'?' active':'') + '" data-graph-mode="thread" style="background:' + (state.graphMode==='thread'?'var(--bg-elev)':'transparent') + '">金字塔主线</button>' +
+      '</div>';
+  }
+  function renderLibraryGraph(){
+    var entries = BOOKS.library || [];
+    if(!entries.length){ main.innerHTML = graphModeSwitchHTML() + '<div class="empty-hint">读书思维库还没有条目可视化。</div>'; return; }
+    var quadOrder = ['MAS','INW','DEO','LEG'];
+    var byQuad = {MAS:[],INW:[],DEO:[],LEG:[]};
+    entries.forEach(function(e){ (byQuad[e.quadrant] = byQuad[e.quadrant] || []).push(e); });
+    var W = 900, H = 900, cx = W/2, cy = H/2;
+    var arcWidth = (Math.PI/2) * 0.82;
+    var pos = {};
+    quadOrder.forEach(function(qid, qi){
+      var list = byQuad[qid] || [];
+      var centerAngle = qi * (Math.PI/2) + Math.PI/4 - Math.PI/2; // start MAS at top, go clockwise
+      var ringCount = Math.min(4, Math.max(1, Math.ceil(list.length / 14)));
+      list.forEach(function(e, i){
+        var ring = i % ringCount;
+        var idxInRing = Math.floor(i / ringCount);
+        var perRing = Math.ceil(list.length / ringCount);
+        var a = (perRing > 1) ? (centerAngle - arcWidth/2 + (idxInRing/(perRing-1)) * arcWidth) : centerAngle;
+        var r = 140 + ring * 85;
+        pos[e.id] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      });
+    });
+    var edgesSvg = '';
+    var drawnPairs = {};
+    (BOOKS.crossLinks || []).forEach(function(xl){
+      var m = xl.members;
+      for(var i = 0; i < m.length; i++){
+        for(var j = i + 1; j < m.length; j++){
+          var a = m[i], b = m[j];
+          if(!pos[a] || !pos[b]) continue;
+          var key = a < b ? a + '|' + b : b + '|' + a;
+          if(drawnPairs[key]) continue;
+          drawnPairs[key] = true;
+          var p1 = pos[a], p2 = pos[b];
+          edgesSvg += '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="var(--ink-faint)" stroke-width="0.8" stroke-opacity="0.35"/>';
+        }
+      }
+    });
+    var nodesSvg = entries.map(function(e){
+      var p = pos[e.id];
+      if(!p) return '';
+      var qColor = 'var(--quad-' + e.quadrant.toLowerCase() + ')';
+      return '<g class="g-node" data-jump-library="' + e.id + '" transform="translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ')">' +
+        '<title>' + esc(e.title) + '</title>' +
+        '<circle r="4.5" fill="' + qColor + '"/>' +
+        '</g>';
+    }).join('');
+    var quadLabelsSvg = quadOrder.map(function(qid, qi){
+      var centerAngle = qi * (Math.PI/2) + Math.PI/4 - Math.PI/2;
+      var lx = cx + (140 + 4*85 + 30) * Math.cos(centerAngle), ly = cy + (140 + 4*85 + 30) * Math.sin(centerAngle);
+      var quad = BOOKS.quadrants.find(function(q){ return q.id === qid; });
+      var qColor = 'var(--quad-' + qid.toLowerCase() + ')';
+      return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" fill="' + qColor + '" font-size="15" font-weight="700">' + esc(quad ? quad.name : qid) + '</text>';
+    }).join('');
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + edgesSvg + nodesSvg + quadLabelsSvg + '</svg>';
+    main.innerHTML = graphModeSwitchHTML() + '<div class="graph-wrap">' + svg + '</div>' +
+      '<div class="graph-hint">' + entries.length + ' 条读书思维库条目，按四象限分布；节点颜色=象限，连线=经过人工核实、写明"为什么"的跨书连接（悬停看标题，点击跳转到读书思维库对应卡片）。下面是这些连线对应的可读内容，每一组先给出共享的底层规律和成立的理由，再列出参与的条目，直接往下滑就能看，不用去点图上的点。</div>' +
+      crossBookGroupsHTML();
+  }
+
+  // ---------- cross-book connection groups: editorial, not inferred ----------
+  // BOOKS.crossLinks is the single source of truth for "which entries share a deeper
+  // idea" — each entry is an explicit, hand-checked claim (law + why), never a bare
+  // ID pair. A crossLink's `type` names what kind of connection it actually is, so a
+  // real cross-domain structural analogy is never visually confused with "these two
+  // just happen to sit in the same subcategory."
+  var XL_TYPE_META = {
+    isomorphism: { emoji: '🧬', label: '跨学科同构' },
+    convergence: { emoji: '📚', label: '同源汇聚' },
+    instance:    { emoji: '📎', label: '案例佐证' },
+    chain:       { emoji: '⛓', label: '递进链条' },
+    tension:     { emoji: '⚖️', label: '观点张力' },
+    complement:  { emoji: '🧩', label: '互补策略' }
+  };
+  function libAdjacency(){
+    if(BOOKS._xlAdj) return BOOKS._xlAdj;
+    var adj = {};
+    (BOOKS.crossLinks || []).forEach(function(xl){
+      xl.members.forEach(function(id){ (adj[id] = adj[id] || []).push(xl); });
+    });
+    BOOKS._xlAdj = adj;
+    return adj;
+  }
+  function groupMemberHTML(e){
+    var b = bookById(e.book);
+    return '<div class="group-member" data-id="' + e.id + '" data-jump-library="' + e.id + '">' +
+      '<div class="group-member-head">' +
+        '<span class="pc-kw">' + esc(e.keyword) + '</span>' +
+        (b ? '<span class="pc-books">📖 ' + esc(b.title) + '</span>' : '') +
+      '</div>' +
+      '<div class="group-member-title">' + esc(e.title) + '</div>' +
+      '<div class="group-member-core">' + esc(e.core) + '</div>' +
+      (e.annotation ? '<div class="group-member-ann">🖊 ' + esc(e.annotation) + '</div>' : '') +
+      '</div>';
+  }
+  function crossLinkCardHTML(xl){
+    var members = xl.members.map(libById).filter(Boolean);
+    var books = [];
+    members.forEach(function(e){
+      var b = bookById(e.book);
+      if(b && books.indexOf(b.title) === -1) books.push(b.title);
+    });
+    var meta = XL_TYPE_META[xl.type] || { emoji: '🔗', label: xl.type };
+    return '<div class="cross-group">' +
+      '<div class="cross-group-head">' +
+        '<span class="xl-type-badge xl-type-' + esc(xl.type) + '">' + meta.emoji + ' ' + esc(meta.label) + '</span>' +
+        '<span class="cross-group-books">📚 ' + books.map(esc).join(' × ') + '</span>' +
+      '</div>' +
+      '<div class="xl-law">' + esc(xl.law) + '</div>' +
+      '<div class="xl-why">' + esc(xl.why) + '</div>' +
+      '<div class="xl-members-label">参与条目（' + members.length + '）</div>' +
+      members.map(groupMemberHTML).join('') +
+      '</div>';
+  }
+  function crossBookGroupsHTML(){
+    var groups = BOOKS.crossLinks || [];
+    if(!groups.length) return '<div class="empty-hint">还没有发现跨书连接。</div>';
+    var touched = {};
+    groups.forEach(function(xl){ xl.members.forEach(function(id){ touched[id] = true; }); });
+    var html = '<div class="section-label" style="margin-top:20px;">🔗 跨学科连接组（' + groups.length + ' 组，' +
+      Object.keys(touched).length + ' 条条目参与）</div>';
+    html += groups.map(crossLinkCardHTML).join('');
+    return html;
+  }
+  function renderThreadGraph(){
+    var truths = BOOKS.universalTruths;
+    if(!truths.length){ main.innerHTML = graphModeSwitchHTML() + '<div class="empty-hint">还没有可视化的条目。</div>'; return; }
+    var buckets = {};
+    truths.forEach(function(t){
+      var tids = (t.threads && t.threads.length) ? t.threads : ['_unassigned'];
+      tids.forEach(function(tid){ (buckets[tid] = buckets[tid] || []).push(t); });
+    });
+    var threadIds = Object.keys(buckets);
+    var W = 760, H = 560, cx = W/2, cy = H/2, R1 = Math.min(W,H)/2 - 110;
+    var colorVar = ['var(--thread-1)','var(--thread-2)','var(--thread-3)','var(--thread-4)','var(--thread-5)','var(--thread-6)'];
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+    var nodesSvg = '', edgesSvg = '';
+    threadIds.forEach(function(tid, i){
+      var angle = (i / threadIds.length) * Math.PI * 2 - Math.PI/2;
+      var hx = cx + R1 * Math.cos(angle), hy = cy + R1 * Math.sin(angle);
+      var th = threadById(tid);
+      var color = colorVar[i % colorVar.length];
+      var members = buckets[tid];
+      var R2 = 70;
+      members.forEach(function(t, j){
+        var a2 = (members.length === 1) ? angle : angle + (j/(members.length-1) - 0.5) * 1.1;
+        var nx = hx + R2 * Math.cos(a2), ny = hy + R2 * Math.sin(a2);
+        edgesSvg += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + color + '" stroke-width="1.3" stroke-opacity="0.55"/>';
+        var qColor = 'var(--quad-' + t.quadrant.toLowerCase() + ')';
+        var r = 7 + Math.min(3, (t.books||[]).length);
+        nodesSvg += '<g class="g-node" data-jump-pyramid="' + t.id + '" transform="translate(' + nx.toFixed(1) + ',' + ny.toFixed(1) + ')">' +
+          '<title>' + esc(t.title) + '</title>' +
+          '<circle r="' + r + '" fill="' + qColor + '"/>' +
+          '<text x="0" y="' + (r+12) + '" text-anchor="middle">' + esc((t.keyword||t.title||'').slice(0,8)) + '</text>' +
+          '</g>';
+      });
+      nodesSvg += '<g class="g-hub" transform="translate(' + hx.toFixed(1) + ',' + hy.toFixed(1) + ')">' +
+        '<circle r="5" fill="' + color + '"/>' +
+        '<text x="0" y="-10" text-anchor="middle">' + esc(th ? th.name : '待归类') + '</text>' +
+        '</g>';
+    });
+    svg += edgesSvg + nodesSvg + '</svg>';
+
+    var legend = '<div class="g-legend">' + threadIds.map(function(tid, i){
+      var th = threadById(tid);
+      var color = colorVar[i % colorVar.length];
+      return '<div class="g-legend-item"><span class="g-legend-dot" style="background:' + color + '"></span>' +
+        esc(th ? th.name + '（' + th.desc + '）' : '待归类') + '</div>';
+    }).join('') + '</div>';
+
+    main.innerHTML = graphModeSwitchHTML() + '<div class="graph-wrap">' + svg + '</div>' + legend +
+      '<div class="graph-hint">节点 = 一条普世智条目（颜色按四象限），线条颜色 = 所属跨学科主线；点击节点跳转到金字塔中的完整卡片。</div>';
+  }
+  function renderGraph(){
+    if(state.graphMode === 'thread') renderThreadGraph();
+    else renderLibraryGraph();
+  }
+
+  // ---------- render: summary tab (书籍总结) ----------
+  // 数据：data/book-summaries.json。rows 按原 OneNote 表格顺序排列：l1 = 绿色大类行，l2 = 黄色★子类行，
+  // book = 一本书一行（左书名、右总结）。html 字段是 src/import_onenote_summary.py 清洗过的原排版
+  // （只留颜色/高亮/粗体/下划线/缩进/列表/链接），由构建脚本生成、不来自页面输入，所以直接插入。
+  // by:"claude" 的行是 Claude 代写的，书名下方挂紫色标记，方便用户识别和审阅。
+  function stripTags(h){ var d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent || ''; }
+  var SUMMARY_TEXT = null;
+  function summaryGroups(){
+    // 把扁平 rows 切成 [{l1, l2, books:[]}] 方便搜索时隐藏空分组
+    var groups = [], cur = null, l1 = null;
+    SUMMARIES.rows.forEach(function(r, i){
+      if(r.kind === 'l1'){ l1 = r; cur = null; return; }
+      if(r.kind === 'l2' || !cur){ cur = {l1: l1, l2: r.kind === 'l2' ? r : null, books: [], idx: i}; groups.push(cur); l1 = null; if(r.kind === 'l2') return; }
+      cur.books.push(r);
+    });
+    return groups;
+  }
+  function summaryRowHTML(r){
+    var cls = 'bs-row bs-' + r.kind + (r.by === 'claude' ? ' by-claude' : '');
+    if(r.kind !== 'book'){
+      var icon = r.kind === 'l2' ? '<span class="bs-ico bs-ico-star">★</span>' : '';
+      return '<div class="' + cls + '"><div class="bs-cell bs-t">' + icon + esc(r.title) +
+        (r.by === 'claude' ? '<br><span class="bs-badge">🤖 Claude 新增分类</span>' : '') +
+        '</div><div class="bs-cell bs-b"></div></div>';
+    }
+    var libRefs = r.bookId ? (BOOKS.library || []).filter(function(e){ return e.book === r.bookId; }) : [];
+    var t = (r.titleHtml || esc(r.title));
+    if(r.by === 'claude'){
+      t += '<span class="bs-badge">🤖 Claude 代写 · 待你审阅</span>' +
+        '<span class="bs-note">' + esc(r.note || ('素材：读书思维库 ' + libRefs.length + ' 条笔记 + 你当年的批注')) + '</span>';
+    }
+    if(libRefs.length) t += '<br><span class="bs-lib" data-jump-library="' + libRefs[0].id + '">📖 读书思维库 ' + libRefs.length + ' 条 →</span>';
+    return '<div class="' + cls + '" id="bs-' + esc(r.bookId || r.title) + '"><div class="bs-cell bs-t">' + t + '</div>' +
+      '<div class="bs-cell bs-b">' + (r.html || '') + '</div></div>';
+  }
+  function renderSummary(){
+    var q = state.search.toLowerCase();
+    if(q && !SUMMARY_TEXT){
+      SUMMARY_TEXT = {};
+      SUMMARIES.rows.forEach(function(r){ if(r.kind === 'book') SUMMARY_TEXT[r.title] = (r.title + ' ' + stripTags(r.html)).toLowerCase(); });
+    }
+    var all = SUMMARIES.rows.filter(function(r){ return r.kind === 'book'; });
+    var nClaude = all.filter(function(r){ return r.by === 'claude'; }).length;
+    var html = '<div class="bs-head"><span class="bs-head-title">' + esc(SUMMARIES.meta.title) + '</span>' +
+      '<span class="bs-head-meta">' + esc(SUMMARIES.meta.source) + ' · ' + esc(SUMMARIES.meta.created) + ' · 共 ' + all.length + ' 本（其中 ' + nClaude + ' 本为 Claude 代写）</span></div>' +
+      '<div class="bs-legend">' +
+        '<span><span class="sw" style="color:#0070C0">蓝字</span> 自己的工作/生活举例</span>' +
+        '<span><span class="sw" style="color:#7030A0">紫字</span> 书里的举例</span>' +
+        '<span><span class="sw" style="color:#FA0000">红字</span> 重点（认知范围内）</span>' +
+        '<span><span class="sw" style="color:#FA0000;text-decoration:underline">红下划线</span> 突破已有认知</span>' +
+        '<span><span class="sw" style="background:lime">绿底</span> 高层级</span>' +
+        '<span><span class="sw" style="background:yellow">黄底</span> 低层级</span>' +
+        '<span><span class="bs-badge" style="margin:0">🤖 Claude 代写</span> 我补的，待你审阅</span>' +
+      '</div>' +
+      '<details class="bs-intro-wrap"><summary>📐 原文开头：分类框架 + 归类三问 + 标注图例</summary>' +
+      '<div class="bs-sheet bs-intro">' + SUMMARIES.introHtml + '</div></details>';
+    var body = '', hits = 0;
+    summaryGroups().forEach(function(g, gi){
+      var books = q ? g.books.filter(function(r){ return SUMMARY_TEXT[r.title].indexOf(q) !== -1; }) : g.books;
+      hits += books.length;
+      if(q && !books.length) return;
+      body += '<section class="bs-group subcat-section" id="bs-sec-' + gi + '">' +
+        (g.l1 ? summaryRowHTML(g.l1) : '') + (g.l2 ? summaryRowHTML(g.l2) : '') +
+        books.map(summaryRowHTML).join('') + '</section>';
+    });
+    if(q && !hits){ main.innerHTML = html + '<div class="empty-hint">没有匹配的书籍总结。</div>'; return; }
+    main.innerHTML = html + '<div class="bs-sheet">' + body + '</div>';
+  }
+
+  // ---------- render: books tab ----------
+  function renderBooks(){
+    var q = state.search.toLowerCase();
+    var byDoc = {};
+    var order = [];
+    BOOKS.books.forEach(function(b){
+      if(q && !matchText(b.title.toLowerCase(), q) && !matchText((b.author||'').toLowerCase(), q)) return;
+      if(!byDoc[b.docSource]){ byDoc[b.docSource] = []; order.push(b.docSource); }
+      byDoc[b.docSource].push(b);
+    });
+    if(!order.length){ main.innerHTML = '<div class="empty-hint">没有匹配的书。</div>'; return; }
+    var distilled = BOOKS.books.filter(function(b){ return b.status !== 'queued'; }).length;
+    var html = '<div class="stat-pill" style="margin-bottom:14px;display:inline-block;">已收录读书思维库 ' + distilled + ' / ' + BOOKS.books.length + ' 本</div>';
+    order.forEach(function(doc){
+      html += '<div class="book-doc-group"><div class="book-doc-h">' + esc(doc) + '</div>';
+      byDoc[doc].forEach(function(b){
+        var pyrRefs = BOOKS.universalTruths.filter(function(t){ return (t.books||[]).indexOf(b.id) !== -1; });
+        var libRefs = (BOOKS.library || []).filter(function(e){ return e.book === b.id; });
+        html += '<div class="book-row">' +
+          '<span class="book-status ' + esc(b.status) + '"></span>' +
+          '<span class="book-title">' + esc(b.title) + '</span>' +
+          (b.author ? '<span class="book-author">' + esc(b.author) + '</span>' : '') +
+          '<div class="book-links">' +
+            pyrRefs.map(function(t){ return '<span class="book-link" data-jump-pyramid="' + t.id + '">🌍 ' + esc(t.keyword || t.id) + ' →</span>'; }).join('') +
+            libRefs.map(function(e){ return '<span class="book-link" data-jump-library="' + e.id + '">📖 ' + esc(e.keyword || e.id) + ' →</span>'; }).join('') +
+          '</div>' +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    main.innerHTML = html;
+  }
+
+  // ---------- quick-jump rail (kb + pyramid tabs, both share the same quadrant/subcat id scheme) ----------
   var io = null;
   function observeSections(){
     if(io) io.disconnect();
@@ -742,7 +1510,20 @@
     Array.prototype.forEach.call(sections, function(s){ io.observe(s); });
   }
   function renderQuickJump(){
-    if(state.tab !== 'kb'){ quickjumpEl.hidden = true; quickjumpEl.innerHTML = ''; return; }
+    if(state.tab === 'summary'){
+      quickjumpEl.hidden = false;
+      var sh = '';
+      summaryGroups().forEach(function(g, gi){
+        var target = 'bs-sec-' + gi;
+        var label = (g.l2 ? g.l2.title : (g.l1 ? g.l1.title : '其它'));
+        sh += '<button class="qj-chip' + (document.getElementById(target) ? '' : ' dim') + '" data-target="' + target + '">' +
+          '<span class="qj-dot"></span>' + esc(label) + '</button>';
+      });
+      quickjumpEl.innerHTML = sh;
+      observeSections();
+      return;
+    }
+    if(state.tab !== 'kb' && state.tab !== 'pyramid' && state.tab !== 'library'){ quickjumpEl.hidden = true; quickjumpEl.innerHTML = ''; return; }
     quickjumpEl.hidden = false;
     var html = '';
     DATA.quadrants.forEach(function(quad){
@@ -767,12 +1548,57 @@
     window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
   }
 
-  // ---------- cross-tab jump (KB ↔ 原话集) ----------
+  // ---------- cross-tab / cross-system jump ----------
+  // Every jump* below hops to a different tab (and often a different card), which used to
+  // strand the reader's scroll position with no way back. pushNav() snapshots "where I was"
+  // right before the hop; the floating "返回上一页" button (goBack) pops the stack and restores
+  // it. One shared stack works across both Mind OS and Book OS since they render into the same
+  // #main / state — no per-system implementation needed.
+  function pushNav(){
+    state.navStack.push({ tab: state.tab, scrollY: window.scrollY, search: state.search, timelineCategory: state.timelineCategory, graphMode: state.graphMode });
+    if(state.navStack.length > 30) state.navStack.shift();
+    updateNavBackBtn();
+  }
+  function updateNavBackBtn(){
+    var n = state.navStack.length;
+    navBackBtn.hidden = n === 0;
+    navBackLabel.textContent = n > 1 ? ('返回上一页（' + n + '）') : '返回上一页';
+  }
+  function goBack(){
+    if(!state.navStack.length) return;
+    var snap = state.navStack.pop();
+    state.tab = snap.tab; setActiveTab(snap.tab);
+    state.search = snap.search || ''; searchInput.value = state.search;
+    state.timelineCategory = snap.timelineCategory;
+    if(snap.graphMode) state.graphMode = snap.graphMode;
+    render();
+    updateNavBackBtn();
+    // scroll restore needs to happen after the new tab's (possibly much taller/shorter) HTML
+    // has actually been laid out, hence the double rAF rather than a single one.
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ window.scrollTo({top: snap.scrollY, behavior: 'auto'}); });
+    });
+  }
+  navBackBtn.addEventListener('click', goBack);
   function jumpToQuotes(id){
+    pushNav();
     state.tab = 'quotes'; setActiveTab('quotes'); state.search = ''; searchInput.value = ''; state.jumpTo = id; render();
   }
   function jumpToKB(id){
+    pushNav();
     state.tab = 'kb'; setActiveTab('kb'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+  }
+  function jumpToPyramid(id){
+    pushNav();
+    state.tab = 'pyramid'; setActiveTab('pyramid'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+  }
+  function jumpToLibrary(id){
+    pushNav();
+    state.tab = 'library'; setActiveTab('library'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+  }
+  function jumpToBooksTab(){
+    pushNav();
+    state.tab = 'books'; setActiveTab('books'); state.search = ''; searchInput.value = ''; render();
   }
   function afterRenderJump(){
     if(!state.jumpTo) return;
@@ -786,22 +1612,70 @@
     });
   }
 
-  // ---------- delegated click handling ----------
+  // ---------- targeted DOM updates for the two hottest interactions (expand/collapse, star) ----------
+  // Large tabs (读书思维库 alone can hold 260+ cards) made a full render() per click needlessly
+  // expensive — every keystroke-free click was re-building and re-parsing the entire visible
+  // list's HTML just to flip one card's state. These two paths patch only the affected node.
+  function detailHTMLFor(id){
+    var p = principleById(id); if(p) return pcardDetailHTML(p);
+    var t = truthById(id); if(t) return truthDetailHTML(t);
+    var e = libById(id); if(e) return libDetailHTML(e);
+    return '';
+  }
+  function toggleCardExpand(id){
+    var wasExpanded = !!state.expanded[id];
+    state.expanded[id] = !wasExpanded;
+    var el = main.querySelector('.pcard[data-id="' + id + '"]');
+    if(!el){ render(); return; }
+    el.classList.toggle('expanded', !wasExpanded);
+    var chev = el.querySelector('.pc-chev');
+    if(chev) chev.textContent = wasExpanded ? '▾' : '▲';
+    if(wasExpanded){
+      var body = el.querySelector('.pcard-body');
+      if(body) body.remove();
+    } else {
+      el.insertAdjacentHTML('beforeend', detailHTMLFor(id));
+    }
+    applyEditableAttrs();
+  }
+  function toggleStar(id){
+    var key = id + '::star';
+    var willStar = !overlay[key];
+    if(willStar) overlay[key] = true; else delete overlay[key];
+    saveOverlay();
+    if(state.starOnly){ render(); return; } // visibility itself changes under this filter
+    var el = main.querySelector('.pcard[data-id="' + id + '"]');
+    if(!el){ render(); return; }
+    el.classList.toggle('starred', willStar);
+    var btn = el.querySelector('.star-btn[data-id="' + id + '"]');
+    if(btn) btn.textContent = willStar ? '★' : '☆';
+  }
+
+  // ---------- delegated click handling (shared across both systems: same class names / data-attrs) ----------
   main.addEventListener('click', function(e){
     var t = e.target;
     var starBtn = t.closest && t.closest('.star-btn');
-    if(starBtn){
-      var id1 = starBtn.getAttribute('data-id');
-      var key1 = id1 + '::star';
-      if(overlay[key1]) delete overlay[key1]; else overlay[key1] = true;
-      saveOverlay(); render(); return;
-    }
+    if(starBtn){ toggleStar(starBtn.getAttribute('data-id')); return; }
     var quoteBadge = t.closest && t.closest('.b-quote');
     if(quoteBadge){ jumpToQuotes(quoteBadge.getAttribute('data-id')); return; }
     var jumpQ = t.closest && t.closest('[data-jump-quotes]');
     if(jumpQ){ jumpToQuotes(jumpQ.getAttribute('data-jump-quotes')); return; }
     var jumpKB = t.closest && t.closest('[data-jump-kb]');
     if(jumpKB){ jumpToKB(jumpKB.getAttribute('data-jump-kb')); return; }
+    var jumpPyr = t.closest && t.closest('[data-jump-pyramid]');
+    if(jumpPyr){ jumpToPyramid(jumpPyr.getAttribute('data-jump-pyramid')); return; }
+    var jumpLib = t.closest && t.closest('[data-jump-library]');
+    if(jumpLib){ jumpToLibrary(jumpLib.getAttribute('data-jump-library')); return; }
+    var jumpBooksChip = t.closest && t.closest('[data-jump-books]');
+    if(jumpBooksChip){ jumpToBooksTab(); return; }
+    var graphModeBtn = t.closest && t.closest('[data-graph-mode]');
+    if(graphModeBtn){ state.graphMode = graphModeBtn.getAttribute('data-graph-mode'); render(); return; }
+    var tlFilterBtn = t.closest && t.closest('[data-tl-filter]');
+    if(tlFilterBtn){
+      var cat = tlFilterBtn.getAttribute('data-tl-filter');
+      state.timelineCategory = (state.timelineCategory === cat) ? null : cat;
+      render(); return;
+    }
     var rootToggle = t.closest && t.closest('.root-toggle');
     if(rootToggle){
       var id2 = rootToggle.getAttribute('data-id');
@@ -817,9 +1691,8 @@
     var head = t.closest && t.closest('.pcard-head');
     if(head){
       if(state.editMode && t.closest('.editable')) return;
-      var id3 = head.getAttribute('data-id');
-      state.expanded[id3] = !state.expanded[id3];
-      render(); return;
+      toggleCardExpand(head.getAttribute('data-id'));
+      return;
     }
   });
 
@@ -829,13 +1702,41 @@
     if(qjChip) scrollToSection(qjChip.getAttribute('data-target'));
   });
 
+  // ---------- controls visibility (recent-toggle is diary-only; stat-pill is book-only) ----------
+  function renderControls(){
+    var family = TAB_FAMILY[state.tab];
+    recentToggle.hidden = family !== 'mindos';
+    var statPill = $('#stat-pill');
+    statPill.hidden = family !== 'bookos';
+    if(family === 'bookos'){
+      var distilled = BOOKS.books.filter(function(b){ return b.status !== 'queued'; }).length;
+      statPill.textContent = distilled + ' / ' + BOOKS.books.length + ' 本已收录读书思维库 · ' +
+        (BOOKS.library || []).length + ' 条思维库条目 · ' + BOOKS.universalTruths.length + ' 条普世智';
+    }
+  }
+
   function render(){
     if(state.tab === 'kb') renderKB();
     else if(state.tab === 'quotes') renderQuotes();
-    else renderLife();
+    else if(state.tab === 'timeline') renderTimeline();
+    else if(state.tab === 'summary') renderSummary();
+    else if(state.tab === 'pyramid') renderPyramid();
+    else if(state.tab === 'library') renderLibrary();
+    else if(state.tab === 'graph') renderGraph();
+    else renderBooks();
+    renderControls();
     renderQuickJump();
     applyEditableAttrs();
     afterRenderJump();
+  }
+
+  // deep-link support: #MAS-C-50 / #UT-MAS-C-10 / #LIB-MAS-A-10 opens directly into that card
+  // on first load, routing to whichever tab (kb / pyramid / library) the id belongs to.
+  if(location.hash && location.hash.length > 1){
+    var hashId = decodeURIComponent(location.hash.slice(1));
+    if(principleById(hashId)){ state.tab = 'kb'; setActiveTab('kb'); state.expanded[hashId] = true; state.jumpTo = hashId; }
+    else if(truthById(hashId)){ state.tab = 'pyramid'; setActiveTab('pyramid'); state.expanded[hashId] = true; state.jumpTo = hashId; }
+    else if(libById(hashId)){ state.tab = 'library'; setActiveTab('library'); state.expanded[hashId] = true; state.jumpTo = hashId; }
   }
 
   render();
