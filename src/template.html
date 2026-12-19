@@ -410,6 +410,14 @@
   .book-status.distilled{background:var(--recent);}
   .book-status.in-progress{background:var(--star);}
   .book-status.notes-only{background:#7da0db;}
+  .rl-wrap{overflow-x:auto;}
+  .rl-table{border-collapse:collapse;font-size:12.5px;min-width:760px;width:100%;}
+  .rl-table th,.rl-table td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left;}
+  .rl-table th{background:var(--bg-sunken);font-weight:600;font-size:12px;}
+  .rl-group td{background:var(--bg-sunken);font-weight:700;}
+  .rl-cat{white-space:nowrap;color:var(--ink-soft);}
+  .rl-bk{display:inline-block;margin:1px 3px 2px 0;padding:1px 6px;border:1px solid var(--accent);border-radius:6px;cursor:pointer;}
+  .rl-bk.none{border-style:dashed;border-color:var(--line);cursor:default;color:var(--ink-faint);}
   .book-title{font-weight:600;font-size:.86rem;}
   .book-author{font-size:.72rem;color:var(--ink-faint);margin-left:6px;}
   .book-links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
@@ -1747,9 +1755,11 @@
   // mine: 1 = 我的批注/举例（按我当年的批注颜色、[方括号]、微信读书「发表想法」识别），2 = 句式推测。
   state.notesBook = null; state.notesSrc = {}; state.notesMineOnly = false; state.notesDepth = 99; state.notesCollapsed = {};
   var NOTES_TEXT = null;
-  var KIND_ICON = {doc: '📄', xmind: '🧠', mm: '🗺', wx: '📱'};
+  var KIND_ICON = {doc: '📄', xmind: '🧠', mm: '🗺', wx: '📱', diary: '📔', kindle: '📕', card: '🧩'};
   var TAG_MEAN = {'辟': '精辟', '典': '经典'};
-  function notesBooksOrdered(){ return BOOKS.books.map(function(b){ return {b: b, entries: NOTES.books[b.id] || []}; }); }
+  function ntExtraBooks(){ return (NOTES.meta && NOTES.meta.extraBooks) || []; }
+  function ntBook(id){ return bookById(id) || ntExtraBooks().filter(function(b){ return b.id === id; })[0]; }
+  function notesBooksOrdered(){ return BOOKS.books.concat(ntExtraBooks()).map(function(b){ return {b: b, entries: NOTES.books[b.id] || []}; }); }
   function notesCount(entries){ var n = 0, m = 0; entries.forEach(function(e){ n += e.blocks.length; e.blocks.forEach(function(x){ if(x[3] === 1) m++; }); }); return {n: n, m: m}; }
   function ntLineHTML(x, i, hasKids, collapsed){
     if(x[0] === 'th'){
@@ -1796,7 +1806,7 @@
     var hits = NOTES_TEXT.filter(function(r){ return r.t.toLowerCase().indexOf(q) !== -1; });
     var html = '<div class="stat-pill" style="display:inline-block;margin-bottom:10px">读书笔记里找到 ' + hits.length + ' 处' + (hits.length > 300 ? '（只列前 300）' : '') + '</div><div class="nt-sheet">';
     hits.slice(0, 300).forEach(function(r){
-      var b = bookById(r.bid), e = NOTES.books[r.bid][r.ei];
+      var b = ntBook(r.bid), e = NOTES.books[r.bid][r.ei];
       var k = r.t.toLowerCase().indexOf(q), a = Math.max(0, k - 40);
       var snip = (a ? '…' : '') + r.t.slice(a, k + q.length + 80);
       html += '<div class="nt-hit" data-nt-open="' + r.bid + '|' + e.src + '|' + r.i + '"><b class="k">' + esc(b ? b.title : r.bid) + '</b>' +
@@ -1811,7 +1821,7 @@
     var list = notesBooksOrdered();
     if(!state.notesBook || !NOTES.books[state.notesBook]){
       var first = list.filter(function(r){ return r.entries.length; })[0];
-      state.notesBook = state.notesBook && bookById(state.notesBook) ? state.notesBook : (first ? first.b.id : null);
+      state.notesBook = state.notesBook && ntBook(state.notesBook) ? state.notesBook : (first ? first.b.id : null);
     }
     var side = '', pick = '', lastDoc = null;
     list.forEach(function(r){
@@ -1821,7 +1831,7 @@
         '<span>' + esc(r.b.title) + '</span><span class="n">' + (r.entries.length ? r.entries.map(function(e){ return KIND_ICON[e.kind]; }).join('') : '—') + '</span></button>';
       pick += '<option value="' + r.b.id + '"' + (r.b.id === state.notesBook ? ' selected' : '') + '>' + esc(r.b.title) + (r.entries.length ? '' : '（无原始笔记）') + '</option>';
     });
-    var b = bookById(state.notesBook), entries = NOTES.books[state.notesBook] || [];
+    var b = ntBook(state.notesBook), entries = NOTES.books[state.notesBook] || [];
     var srcId = state.notesSrc[state.notesBook] || (entries[0] && entries[0].src);
     var entry = entries.filter(function(e){ return e.src === srcId; })[0] || entries[0];
     var libN = (BOOKS.library || []).filter(function(e){ return e.book === state.notesBook; });
@@ -1831,6 +1841,7 @@
       var c = notesCount(entries);
       panel += '<div class="nt-head"><span class="nt-title">' + esc(b.title) + '</span>' +
         (b.author ? '<span class="book-author">' + esc(b.author) + '</span>' : '') +
+        (b.note ? '<span class="book-author">' + esc(b.note) + '</span>' : '') +
         (hasSum ? '<span class="book-link" data-jump-summary="' + b.id + '">📝 书籍总结 →</span>' : '') +
         (libN.length ? '<span class="book-link" data-jump-library="' + libN[0].id + '">📖 读书思维库 ' + libN.length + ' 条 →</span>' : '') +
         '</div>';
@@ -1864,7 +1875,7 @@
         '<span>XMind 里我当年配色每张图不一样：有图例节点（“我的个人想法”“我个人想到的例子”）的按图例认，其余按句子判断</span>' +
         '<span><span class="nt-tag">啊</span><span class="nt-tag">辟</span> 我当年的反应标签</span>' +
         '<span>其余颜色/加粗/下划线/底色 = 我当年在文档或 XMind 里标的原样</span>' +
-        '<span>📄 文档笔记 · 🧠 XMind · 🗺 思维导图 · 📱 微信读书划线+想法</span>' +
+        '<span>📄 文档笔记 · 🧠 XMind · 🗺 思维导图 · 📱 微信读书划线+想法 · 📔 日记里的读后感（整篇是我写的，只有“--&gt;”后的点评标蓝）· 📕 Kindle 划线+笔记（2016–2017）· 🧩 每日 Mind Card</span>' +
       '</div>' +
       '<div class="nt-wrap"><nav class="nt-side">' + side + '</nav><div class="nt-main">' + panel + '</div></div>';
     var sel = document.getElementById('nt-pick');
@@ -1916,7 +1927,7 @@
     if(!order.length){ main.innerHTML = '<div class="empty-hint">没有匹配的书。</div>'; return; }
     var withLib = BOOKS.books.filter(function(b){ return (BOOKS.library || []).some(function(e){ return e.book === b.id; }); }).length;
     var html = '<div class="stat-pill" style="margin-bottom:14px;display:inline-block;">共 ' + BOOKS.books.length + ' 本 · 读书思维库覆盖 ' + withLib + ' 本 · 书籍总结 ' + Object.keys(summaryOf).length + ' 本</div>' +
-      '<div class="graph-hint" style="margin:0 0 12px">绿点 = 已拆成读书思维库；黄点 = 只有书籍总结，思维库先收了核心 1 条；蓝点 = 只有 XMind 思维导图。每本书后面：📝 跳到书籍总结，🌍 这本书参与的普世概念，📖 这本书的思维库条目。</div>';
+      '<div class="graph-hint" style="margin:0 0 12px">绿点 = 已拆成读书思维库；黄点 = 只有书籍总结，思维库先收了核心 1 条；蓝点 = 只有原始笔记（XMind / 日记读后感 / Kindle 标注），还没拆进思维库。最下面是 Drive「0阅读清单」原表。每本书后面：📝 跳到书籍总结，🌍 这本书参与的普世概念，📖 这本书的思维库条目。</div>';
     order.forEach(function(doc){
       html += '<div class="book-doc-group"><div class="book-doc-h">' + esc(doc) + '</div>';
       byDoc[doc].forEach(function(b){
@@ -1937,7 +1948,26 @@
       });
       html += '</div>';
     });
+    if(!q) html += readingListHTML();
     main.innerHTML = html;
+  }
+  function readingListHTML(){
+    var rl = BOOKS.readingList;
+    if(!rl) return '';
+    var h = '<div class="book-doc-group"><div class="book-doc-h">📋 阅读清单原表（' + esc(rl.source) + '）· <a href="https://docs.google.com/spreadsheets/d/' + esc(rl.driveId) + '/edit" target="_blank" rel="noopener">在 Drive 打开 ↗</a></div>' +
+      '<div class="graph-hint" style="margin:0 0 8px">实线框 = 网页里有这本书（点了跳原始笔记或书籍总结）；虚线 = 只在清单里，Drive 里没有笔记。</div>' +
+      '<div class="rl-wrap"><table class="rl-table"><thead><tr><th></th>' + rl.columns.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rl.rows.forEach(function(r){
+      if(!r.level){ h += '<tr class="rl-group"><td colspan="' + (rl.columns.length + 1) + '">' + esc(r.cat) + '</td></tr>'; return; }
+      h += '<tr><td class="rl-cat">' + esc(r.cat) + '</td>' + r.cells.map(function(c){
+        return '<td>' + c.map(function(i){
+          if(!i.book) return '<span class="rl-bk none">' + esc(i.t) + '</span>';
+          var jump = NOTES.books[i.book] ? 'data-jump-notes="' + i.book + '"' : 'data-jump-summary="' + i.book + '"';
+          return '<span class="rl-bk" ' + jump + '>' + esc(i.t) + '</span>';
+        }).join('') + '</td>';
+      }).join('') + '</tr>';
+    });
+    return h + '</tbody></table></div></div>';
   }
 
   // ---------- quick-jump rail (kb + pyramid tabs, both share the same quadrant/subcat id scheme) ----------

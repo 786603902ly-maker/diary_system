@@ -41,6 +41,13 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
   xmind 下载后各解压到 `<xmind-dir>/<driveFileId>/`，并写 `<xmind-dir>/index.json`（`{driveFileId: 文件名}`），
   再跑 `python3 src/importers/import_book_notes.py --html-dir … --xmind-dir … --mm-dir …`。XMind 里“我的批注”：
   有图例节点（我的个人想法/我个人想到的例子）的按图例颜色，其余按句子（第一人称/联系别的书）判断。
+- **2026-12-19 第三轮自查补漏**（读书笔记 Tab 新增 3 种来源，导入脚本同一个）：`single`（Master_All books notes 里比
+  P/K 多内容的单本文档，目前只有《使女的故事》》= 使女+《证言》+刘慈欣短篇，SINGLE_DOCS）、`diary`（年度日记文档里的读后感，
+  DIARY_REVIEWS，📔）、`kindle`（Kindle My Clippings 2016–2017，📕，`--kindle` 参数，原件副本在
+  `/mnt/project-files/mindos-rework/raw/clippings.txt`）、`card`（DSLDR v1/v2 每日 Mind Card，挂伪书目 `x-mindcard`，
+  `meta.extraBooks`，🧩）。新增书 b-053…b-058（notes-only）。书籍索引底部渲染 `book-os.json` 的 `readingList`
+  （Drive「0阅读清单」原表）。日记侧：情绪低落全记录 → `MAS-B-110`；年度文档里漏掉的健康/生活条目已补。
+  Master_All books notes 其余单本文档、3 历史、Archive 思维库旧版本、2022–2025 merged.md 已逐份比对，内容和现有来源重复，不再导入。
 - **普世概念三层**：概念（`concepts[]`）← 跨书连接（`crossLinks[]`，归属只记在 `concept.crossLinkRefs`）←
   读书思维库条目。概念卡展开能看到它的连接；底部总表每组标"归入哪条概念"，没归入的排最后
   （目前 3 组：XL-05/XL-12/XL-15，等出现第三本同类书再升级成概念，不硬塞）。
