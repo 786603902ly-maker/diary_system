@@ -122,21 +122,37 @@
   .cluster-h:first-child{margin-top:0;}
 
   /* ---------- card grid (flat, expand-in-place) ---------- */
-  .card-grid{display:flex;flex-wrap:wrap;gap:8px;}
-  .pcard{flex:1 1 190px;max-width:300px;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:border-color .12s,box-shadow .12s;}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;align-items:start;}
+  .pcard{min-width:0;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:border-color .12s,box-shadow .12s;}
   .pcard:hover{border-color:var(--accent);}
   .pcard.starred{border-color:var(--star);background:linear-gradient(var(--star-soft),var(--star-soft)) padding-box, var(--bg-elev);}
   .pcard.starred{background:var(--star-soft);}
-  .pcard.expanded{flex:1 1 100%;max-width:100%;box-shadow:var(--shadow);}
+  .pcard.expanded{grid-column:1/-1;box-shadow:var(--shadow);}
   .pcard.flash{animation:flashPulse 1.6s ease;}
   @keyframes flashPulse{0%{box-shadow:0 0 0 3px var(--accent);}100%{box-shadow:var(--shadow-sm);}}
 
-  .pcard-head{display:flex;align-items:flex-start;gap:8px;padding:12px 13px;cursor:pointer;}
+  .pcard-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:12px 13px;cursor:pointer;}
+  .pc-full{flex-basis:100%;padding-left:24px;min-width:0;margin-top:-4px;}
+  .pcard.expanded .pc-full{display:none;}
   .star-btn{flex:none;border:none;background:none;cursor:pointer;font-size:.95rem;color:var(--ink-faint);line-height:1;padding:1px;}
   .pcard.starred .star-btn{color:var(--star);}
   .pcard-head-text{flex:1;min-width:0;}
   .pc-kw{font-weight:700;font-size:.9rem;margin-bottom:2px;}
-  .pc-title{font-size:.72rem;color:var(--ink-faint);line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .pc-title{font-size:.76rem;color:var(--ink-soft);line-height:1.45;font-weight:600;}
+  .pc-core{font-size:.78rem;color:var(--ink-soft);line-height:1.55;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;}
+  .pcard.expanded .pc-core{display:none;}
+  .pc-more{font-size:.66rem;color:var(--accent-ink);margin-top:4px;}
+  .pcard.expanded .pc-more{display:none;}
+  .rich mark{color:#111;border-radius:2px;padding:0 1px;}
+  .rich a{color:var(--accent-ink);}
+  .doc-sec{margin-bottom:10px;}
+  .doc-sec-h{font-size:.8rem;font-weight:700;color:var(--ink);margin:12px 0 5px;}
+  .doc-items{list-style:none;margin:0;padding:0;}
+  .doc-items li{font-size:.84rem;line-height:1.6;padding:5px 0 5px 10px;border-left:2px solid var(--line);margin-bottom:4px;}
+  .doc-items li.lv1{margin-left:16px;} .doc-items li.lv2{margin-left:32px;} .doc-items li.lv3{margin-left:48px;}
+  .doc-items li.hist{border-left-color:var(--accent);}
+  .hist-date{display:inline-block;font-size:.66rem;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:0 7px;margin-right:5px;}
+  .doc-orig{font-size:.84rem;background:var(--bg-sunken);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:12px;}
   .pcard.expanded .pc-title{-webkit-line-clamp:initial;}
   .pc-meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
   .b-recent{width:6px;height:6px;border-radius:50%;background:var(--recent);display:inline-block;}
@@ -296,6 +312,58 @@
   .bs-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
   .bs-head-title{font-weight:700;font-size:.95rem;}
   .bs-head-meta{font-size:.72rem;color:var(--ink-faint);}
+
+  .cm-layers{display:flex;flex-direction:column;gap:2px;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:.78rem;}
+  .cm-layer{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;}
+  .cm-layer b{min-width:140px;}
+  .cm-layer span{color:var(--ink-soft);}
+  .cm-arrow{font-size:.66rem;color:var(--ink-faint);padding-left:18px;}
+  .cm-xl-in{border:1px solid var(--line);border-radius:var(--radius-sm);margin:6px 0;background:var(--bg-sunken);}
+  .cm-xl-in > summary{cursor:pointer;padding:7px 10px;font-size:.76rem;color:var(--ink-soft);}
+  .cm-xl-law{color:var(--ink);font-size:.8rem;margin-top:3px;line-height:1.5;}
+  .cross-group.inner{border:0;margin:0;padding:4px 10px 10px;background:none;}
+  .xl-belongs{margin-left:auto;font-size:.7rem;display:flex;gap:4px;flex-wrap:wrap;}
+  .xl-orphan{color:var(--ink-faint);font-style:italic;}
+  /* ---------- 读书笔记 tab ---------- */
+  .nt-wrap{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:start;}
+  .nt-side{position:sticky;top:var(--nt-top,150px);max-height:calc(100vh - 170px);overflow:auto;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px;}
+  .nt-side-h{font-size:.66rem;color:var(--ink-faint);padding:8px 8px 3px;letter-spacing:.04em;}
+  .nt-bk{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:.8rem;padding:5px 8px;border-radius:6px;cursor:pointer;}
+  .nt-bk:hover{background:var(--bg-sunken);}
+  .nt-bk.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;}
+  .nt-bk .n{font-size:.66rem;color:var(--ink-faint);white-space:nowrap;}
+  .nt-bk.empty{color:var(--ink-faint);}
+  .nt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px;}
+  .nt-title{font-size:1.15rem;font-weight:700;}
+  .nt-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;}
+  .nt-src{font-size:.74rem;border:1px solid var(--line);background:var(--bg-elev);color:var(--ink-soft);border-radius:999px;padding:4px 10px;cursor:pointer;}
+  .nt-src.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .nt-opt{font-size:.72rem;border:1px solid var(--line);background:var(--bg-elev);color:var(--ink-soft);border-radius:6px;padding:3px 8px;cursor:pointer;}
+  .nt-opt.on{border-color:#1d5fbf;color:#1d5fbf;background:#e8f0fc;}
+  .nt-sheet{background:#fff;color:#1b1b1b;border:1px solid #c9cdca;border-radius:var(--radius-sm);padding:10px 12px 14px;font-size:.88rem;line-height:1.6;}
+  .nt-line{position:relative;padding:2px 6px 2px 16px;border-left:3px solid transparent;border-radius:3px;}
+  .nt-line .cv{position:absolute;left:1px;top:3px;width:13px;font-size:.62rem;color:#8a918d;cursor:pointer;user-select:none;}
+  .nt-line.h2{font-weight:700;font-size:1rem;margin-top:10px;}
+  .nt-line.h3{font-weight:700;margin-top:8px;}
+  .nt-line.h4{font-weight:600;}
+  .nt-line.m1{border-left-color:#1d5fbf;background:#eef4fd;}
+  .nt-line.m2{border-left:3px dashed #1d5fbf;}
+  .nt-sheet .mine{color:#1d4fa8;background:#e3edfb;border-radius:3px;padding:0 2px;}
+  .nt-line.m1 .mine{background:none;padding:0;}
+  .nt-sheet mark{color:inherit;padding:0 2px;border-radius:2px;}
+  .nt-tag{display:inline-block;font-size:.66rem;line-height:1.4;padding:0 5px;margin-right:3px;border-radius:999px;background:#f3ece0;color:#8a5a12;border:1px solid #e6d6b8;vertical-align:1px;}
+  .nt-th{margin:6px 0;border:1px solid #c9d9f2;border-left:3px solid #1d5fbf;border-radius:6px;background:#f4f8fe;padding:6px 10px;}
+  .nt-th-h{font-size:.68rem;color:#1d5fbf;margin-bottom:2px;}
+  .nt-th-mine{color:#1d4fa8;font-weight:600;}
+  .nt-th-q{margin-top:4px;color:#555;font-size:.82rem;border-top:1px dashed #c9d9f2;padding-top:4px;}
+  .nt-hl{color:#555;}
+  .nt-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.74rem;color:var(--ink-soft);background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;}
+  .nt-legend .sw{display:inline-block;padding:0 5px;border-radius:3px;background:#fff;color:#1b1b1b;}
+  .nt-hit{padding:6px 10px;border-bottom:1px solid #eee;cursor:pointer;}
+  .nt-hit:hover{background:#f6f7f6;}
+  .nt-hit b.k{color:#2f6b57;margin-right:6px;}
+  .nt-mobile-pick{display:none;margin-bottom:8px;width:100%;font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg-elev);color:var(--ink);}
+  @media (max-width:760px){ .nt-wrap{grid-template-columns:1fr;} .nt-side{display:none;} .nt-mobile-pick{display:block;} }
   .bs-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.74rem;color:var(--ink-soft);background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;}
   .bs-legend span{white-space:nowrap;}
   .bs-legend .sw{display:inline-block;padding:0 5px;border-radius:3px;background:#fff;}
@@ -410,6 +478,7 @@
         <div class="tab-divider"></div>
         <div class="tab-group">
           <button class="tab" data-tab="summary">书籍总结</button>
+          <button class="tab" data-tab="notes">读书笔记</button>
           <button class="tab" data-tab="graph">普世概念</button>
           <button class="tab" data-tab="library">读书思维库</button>
           <button class="tab" data-tab="books">书籍索引</button>
@@ -452,11 +521,13 @@
 <script type="application/json" id="mind-os-data">__MIND_OS_DATA__</script>
 <script type="application/json" id="book-os-data">__BOOK_OS_DATA__</script>
 <script type="application/json" id="book-summaries-data">__BOOK_SUMMARIES_DATA__</script>
+<script type="application/json" id="book-notes-data">__BOOK_NOTES_DATA__</script>
 <script>
 (function(){
   var DATA = JSON.parse(document.getElementById('mind-os-data').textContent);
   var BOOKS = JSON.parse(document.getElementById('book-os-data').textContent);
   var SUMMARIES = JSON.parse(document.getElementById('book-summaries-data').textContent);
+  var NOTES = JSON.parse(document.getElementById('book-notes-data').textContent);
   var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
   var TIMELINE_START = DATA.meta.timelineStart || '2017-09-25';
   var state = { tab:'kb', search:'', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
@@ -498,12 +569,20 @@
     if(ov && ov.html != null) return ov.html;
     return esc(plain || '');
   }
+  // 富文本字段：数据里自带的 HTML（构建时由导入脚本生成并转义过，只含 b/i/u/span/mark/a）
+  function richHTML(key, html, plain){
+    FALLBACK[key] = plain || '';
+    var ov = overlay[key];
+    if(ov && ov.html != null) return ov.html;
+    return html != null && html !== '' ? html : esc(plain || '');
+  }
+  function stripHTML(h){ return String(h || '').replace(/<[^>]+>/g, '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'); }
   function effectiveText(key, plain){
     var ov = overlay[key];
     return (ov && ov.text != null) ? ov.text : (plain || '');
   }
 
-  var ALLOWED_TAGS = {MARK:1, SPAN:1, B:1, STRONG:1, I:1, EM:1, BR:1};
+  var ALLOWED_TAGS = {MARK:1, SPAN:1, B:1, STRONG:1, I:1, EM:1, BR:1, U:1};
   function filterStyle(style){
     var out = [];
     style.split(';').forEach(function(rule){
@@ -761,6 +840,10 @@
     if(matchText(effectiveText(p.id + '::keyword', p.keyword), q)) return true;
     if(matchText(effectiveText(p.id + '::core', p.core), q)) return true;
     if(matchText(effectiveText(p.id + '::action', p.action), q)) return true;
+    if(p.doc){
+      if(!p._docText) p._docText = stripHTML(p.doc.title + ' ' + p.doc.sections.map(function(sec){ return sec.label + ' ' + sec.html + ' ' + sec.items.map(function(it){ return it.h; }).join(' '); }).join(' ')).toLowerCase();
+      if(matchText(p._docText, q)) return true;
+    }
     var quotes = p.quotes || [];
     for(var i = 0; i < quotes.length; i++){ if(matchText(effectiveText(p.id + '::quote::' + i, quotes[i].text), q)) return true; }
     var cases = p.cases || [];
@@ -829,29 +912,108 @@
     return '<div class="link-chips">' + chips + '</div>';
   }
 
+  // ---------- 思维库卡片：以「00日记思维库2026」原文（p.doc，保留加粗/颜色）为主，网页新增内容为补充 ----------
+  var DOC_CORE = '原始深度解析', DOC_ACTION = '行动指南', DOC_HIST = '⏳ 历史回溯';
+  function docSec(p, label){
+    var secs = (p.doc && p.doc.sections) || [];
+    for(var i = 0; i < secs.length; i++) if(secs[i].label === label) return secs[i];
+    return null;
+  }
+  function useDocCore(p){ return !!docSec(p, DOC_CORE) && p.corePrimary !== 'web'; }
+  function docSecInlineHTML(sec){
+    // 卡片预览用：段落 + 子项拼成一段
+    var h = sec.html || '';
+    (sec.items || []).forEach(function(it){ h += (h ? '<br>' : '') + it.h; });
+    return h;
+  }
+  function principlePreviewHTML(p){
+    var sec = useDocCore(p) ? docSec(p, DOC_CORE) : null;
+    return sec ? richHTML(p.id + '::core', docSecInlineHTML(sec), p.core) : fieldHTML(p.id + '::core', p.core);
+  }
+  function bigrams(t){ var o = {}; t = stripHTML(t).replace(/\s+/g, ''); for(var i = 0; i < t.length - 1; i++) o[t.substr(i, 2)] = 1; return o; }
+  function simScore(a, b){
+    var A = bigrams(a), B = bigrams(b), n = 0, na = 0, nb = 0, k;
+    for(k in A){ na++; if(B[k]) n++; } for(k in B) nb++;
+    return (na && nb) ? n / Math.min(na, nb) : 0;
+  }
+  // 网页里的 cases 有一部分就是从原文"历史回溯"整理出来的：同一年份且文字高度重合的视为同一条，
+  // 只显示原文那条（并把网页上挂的原始日记片段 context 接到原文条目上），其余作为"补充案例"。
+  function matchCasesToDoc(p){
+    var hist = docSec(p, DOC_HIST);
+    var items = hist ? hist.items : [];
+    var cases = p.cases || [];
+    var ctxFor = {}, matched = {};
+    cases.forEach(function(c, ci){
+      var y = String(c.date || '').slice(0, 4);
+      var best = -1, bestS = 0;
+      items.forEach(function(it, ii){
+        if(String(it.date || '').slice(0, 4) !== y && stripHTML(it.h).indexOf(y) === -1) return;
+        var sc = simScore(c.text, it.h);
+        if(sc > bestS){ bestS = sc; best = ii; }
+      });
+      if(best !== -1 && bestS >= 0.3){ matched[ci] = true; if(c.context && !ctxFor[best]) ctxFor[best] = ci; }
+    });
+    return { matched: matched, ctxFor: ctxFor };
+  }
+  function docItemsHTML(p, items, isHist, ctxFor){
+    if(!items || !items.length) return '';
+    return '<ul class="doc-items rich">' + items.map(function(it, ii){
+      var ci = ctxFor ? ctxFor[ii] : undefined;
+      var ctx = (ci !== undefined) ? ctxToggleHTML(p.id + '::case::' + ci + '::ctx', p.cases[ci].context) : '';
+      return '<li class="lv' + Math.min(3, it.lv || 0) + (isHist ? ' hist' : '') + '">' + it.h + ctx + '</li>';
+    }).join('') + '</ul>';
+  }
   function pcardDetailHTML(p){
     var quotes = p.quotes || [];
     var cases = p.cases || [];
-    var casesWithIdx = cases.map(function(c, i){ return {c: c, i: i}; });
-    var recentCases = casesWithIdx.filter(function(o){ return o.c.era === 'recent' || o.c.era === 'mixed'; });
-    var rootCases = casesWithIdx.filter(function(o){ return o.c.era === 'root'; });
+    var docCore = docSec(p, DOC_CORE), docAct = docSec(p, DOC_ACTION), docHist = docSec(p, DOC_HIST);
+    var mc = matchCasesToDoc(p);
+    var extra = cases.map(function(c, i){ return {c: c, i: i}; }).filter(function(o){ return !mc.matched[o.i]; });
+    var recentCases = extra.filter(function(o){ return o.c.era !== 'root'; });
+    var rootCases = extra.filter(function(o){ return o.c.era === 'root'; });
     var quotesHTML = quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
     var recentHTML = recentCases.map(function(o){ return caseItemHTML(p, o, true); }).join('');
     var rootHTML = rootCases.map(function(o){ return caseItemHTML(p, o, false); }).join('');
     var rootOpen = !!state.showRootFor[p.id];
     var coreKey = p.id + '::core';
     var actionKey = p.id + '::action';
-    return '<div class="pcard-body">' +
-      '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, p.core) + '</div>' +
-      (p.action ? '<div class="action"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + fieldHTML(actionKey, p.action) + '</span></div>' : '') +
-      (quotesHTML ? '<div class="section-label" data-id="q-' + p.id + '">📖 原话</div>' + quotesHTML : '') +
-      (recentHTML ? '<div class="section-label">📎 案例</div>' + recentHTML : '') +
-      (rootHTML ? '<div class="section-label">🕰 历史根系（旧年，' + rootCases.length + ' 条）</div>' +
+    var html = '<div class="pcard-body">';
+    if(useDocCore(p)){
+      html += '<div class="core rich editable" data-key="' + coreKey + '">' + richHTML(coreKey, docCore.html || docSecInlineHTML(docCore), p.core) + '</div>' +
+        (docCore.html ? docItemsHTML(p, docCore.items) : '');
+    } else {
+      html += '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, p.core) + '</div>';
+      if(docCore) html += '<div class="doc-orig rich"><b>📄 思维库原文　</b>' + docSecInlineHTML(docCore) + '</div>';
+    }
+    if(docAct && p.corePrimary !== 'web'){
+      html += '<div class="action rich"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + richHTML(actionKey, docAct.html, p.action) + '</span>' +
+        docItemsHTML(p, docAct.items) + '</div>';
+    } else {
+      if(p.action) html += '<div class="action"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + fieldHTML(actionKey, p.action) + '</span></div>';
+      if(docAct) html += '<div class="doc-orig rich"><b>📄 原文行动指南　</b>' + docSecInlineHTML(docAct) + '</div>';
+    }
+    ((p.doc && p.doc.sections) || []).forEach(function(sec){
+      if(sec.label === DOC_CORE || sec.label === DOC_ACTION || sec.label === DOC_HIST) return;
+      html += '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') +
+        (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>';
+    });
+    if(docHist && docHist.items.length){
+      html += '<div class="section-label">⏳ 历史回溯（' + docHist.items.length + ' 条）</div>' +
+        (docHist.html ? '<div class="rich">' + docHist.html + '</div>' : '') + docItemsHTML(p, docHist.items, true, mc.ctxFor);
+    }
+    if(recentHTML) html += '<div class="section-label">📎 ' + (docHist ? '补充案例（网页上新增）' : '案例') + '</div>' + recentHTML;
+    if(rootHTML) html += '<div class="section-label">🕰 历史根系（旧年，' + rootCases.length + ' 条）</div>' +
         '<button class="root-toggle" data-id="' + p.id + '">' + (rootOpen ? '收起旧年案例 ▲' : '展开旧年案例 ▼') + '</button>' +
-        '<div class="root-cases' + (rootOpen ? ' open' : '') + '">' + rootHTML + '</div>' : '') +
-      (quotes.length ? '<button class="jump-link" data-jump-quotes="' + p.id + '">在原话集中查看这条的全部原话 →</button>' : '') +
-      bookRefChipsHTML(p) +
-      '</div>';
+        '<div class="root-cases' + (rootOpen ? ' open' : '') + '">' + rootHTML + '</div>';
+    (p.docMerged || []).forEach(function(d){
+      html += '<details class="cm-merged"><summary>📄 合并前的原文条目 ' + esc(d.id) + '：' + esc(d.title) + '</summary>' +
+        d.sections.map(function(sec){ return '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') + (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>'; }).join('') +
+        '</details>';
+    });
+    if(quotesHTML) html += '<div class="section-label" data-id="q-' + p.id + '">📖 原话</div>' + quotesHTML;
+    if(quotes.length) html += '<button class="jump-link" data-jump-quotes="' + p.id + '">在原话集中查看这条的全部原话 →</button>';
+    html += bookRefChipsHTML(p) + '</div>';
+    return html;
   }
 
   function principleCardHTML(p){
@@ -861,6 +1023,9 @@
     var badge = p.recency === 'evergreen'
       ? '<span class="b-evergreen" title="旧年但至今仍适用的主教训">⏳ 长效</span>'
       : (isRecentEnough(p) ? '<span class="b-recent" title="近3–4年"></span>' : '');
+    var hist = docSec(p, DOC_HIST);
+    var nHist = (hist ? hist.items.length : 0);
+    var nMore = nHist + (p.cases || []).length ? (nHist || (p.cases || []).length) : 0;
     return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + p.id + '">' +
       '<div class="pcard-head" data-id="' + p.id + '" tabindex="0">' +
         '<button class="star-btn" data-id="' + p.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +
@@ -872,6 +1037,10 @@
           (quoteCount ? '<button class="b-quote" data-id="' + p.id + '" title="查看原话">❝ ' + quoteCount + '</button>' : '') +
           '<span class="pc-id mono">' + p.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
+        '</div>' +
+        '<div class="pc-full">' +
+          '<div class="pc-core rich">' + principlePreviewHTML(p) + '</div>' +
+          '<div class="pc-more">' + [(docSec(p, DOC_ACTION) || p.action) ? '行动指南' : '', nMore ? ('⏳ ' + nMore + ' 个案例') : '', quoteCount ? ('❝ ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + (expanded ? '' : ' · 点开看全部') + '</div>' +
         '</div>' +
       '</div>' +
       (expanded ? pcardDetailHTML(p) : '') +
@@ -1011,6 +1180,7 @@
           '<span class="pc-id mono">' + e.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
         '</div>' +
+        '<div class="pc-full"><div class="pc-core">' + fieldHTML(e.id + '::core', e.core) + '</div></div>' +
       '</div>' +
       (expanded ? libDetailHTML(e) : '') +
       '</article>';
@@ -1330,6 +1500,24 @@
           '</div>';
       }).join('') + '</details>';
   }
+  // 概念 ← 跨书连接组（证据）← 读书思维库条目（原文）：三层是同一条线上的上下级。
+  // concept.crossLinkRefs 是唯一的归属关系，下面两个函数分别从两头渲染它。
+  function conceptsOfCrossLink(xlId){ return (BOOKS.concepts || []).filter(function(c){ return (c.crossLinkRefs || []).indexOf(xlId) !== -1; }); }
+  function conceptXlHTML(c){
+    var xls = (c.crossLinkRefs || []).map(function(id){ return (BOOKS.crossLinks || []).find(function(x){ return x.id === id; }); }).filter(Boolean);
+    if(!xls.length) return '';
+    return '<div class="section-label">🔗 支撑这条规律的跨书连接（' + xls.length + ' 组，书和书之间具体怎么连上的）</div>' +
+      xls.map(function(xl){
+        var meta = XL_TYPE_META[xl.type] || { emoji: '🔗', label: xl.type };
+        return '<details class="cm-xl-in"><summary><span class="xl-type-badge xl-type-' + esc(xl.type) + '">' + meta.emoji + ' ' + esc(meta.label) + '</span> ' +
+          esc(xlBooks(xl).join(' × ')) + '<div class="cm-xl-law">' + esc(xl.law) + '</div></summary>' + crossLinkCardHTML(xl, true) + '</details>';
+      }).join('');
+  }
+  function xlBooks(xl){
+    var books = [];
+    xl.members.map(libById).filter(Boolean).forEach(function(e){ var b = bookById(e.book); if(b && books.indexOf(b.title) === -1) books.push(b.title); });
+    return books;
+  }
   function conceptDetailHTML(c){
     var lawKey = c.id + '::law', whyKey = c.id + '::why', mineKey = c.id + '::mine', useKey = c.id + '::use';
     var members = (c.members || []).map(libById).filter(Boolean);
@@ -1356,6 +1544,7 @@
       (c.use ? '<div class="action"><b>🛠 怎么用　</b><span class="editable" data-key="' + useKey + '">' + fieldHTML(useKey, c.use) + '</span></div>' : '') +
       '<div class="xl-members-label">📚 出现在这些书里（' + conceptBooks(c).length + ' 本 · ' + members.length + ' 条笔记，点击跳到读书思维库）</div>' +
       members.map(groupMemberHTML).join('') +
+      conceptXlHTML(c) +
       (links ? '<div class="section-label">🔀 和其他规律的关系</div>' + links : '') +
       (kbChips ? '<div class="section-label">🧠 我日记里的同一条规律</div><div class="link-chips">' + kbChips + '</div>' : '') +
       merged +
@@ -1371,13 +1560,14 @@
         '<div class="pcard-head-text">' +
           '<div class="pc-kw editable" data-key="' + c.id + '::keyword">' + fieldHTML(c.id + '::keyword', c.keyword) + '</div>' +
           '<div class="pc-title editable" data-key="' + c.id + '::title">' + fieldHTML(c.id + '::title', c.title) + '</div>' +
-          '<div class="cm-discs">' + (c.disciplines || []).map(function(d){ return '<span class="cm-disc-tag">' + esc(d) + '</span>'; }).join('') + '</div>' +
         '</div>' +
         '<div class="pc-meta">' +
           '<span class="pc-books">📚 ' + n + ' 本</span>' +
           '<span class="pc-id mono">' + c.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
         '</div>' +
+        '<div class="pc-full"><div class="pc-core">' + fieldHTML(c.id + '::law', c.law) + '</div>' +
+          '<div class="cm-discs">' + (c.disciplines || []).map(function(d){ return '<span class="cm-disc-tag">' + esc(d) + '</span>'; }).join('') + '</div></div>' +
       '</div>' +
       (expanded ? conceptDetailHTML(c) : '') +
       '</article>';
@@ -1386,8 +1576,12 @@
     var q = state.search.toLowerCase();
     var all = BOOKS.concepts || [];
     var list = filteredConcepts(q);
-    var html = '<div class="graph-hint" style="margin-top:0">' + all.length + ' 条普世概念：不同的书、不同学科在讲的同一条规律。' +
-      '每条都写明了为什么它们是同一件事，挂着出处笔记、我日记里的对应条目和例子。</div>';
+    var nXl = (BOOKS.crossLinks || []).length;
+    var html = '<div class="cm-layers">' +
+        '<div class="cm-layer"><b>🌍 普世概念 ' + all.length + ' 条</b><span>一条跨书、跨学科都成立的规律（下面的卡片）</span></div><div class="cm-arrow">▲ 由下面这些证据归纳出来</div>' +
+        '<div class="cm-layer"><b>🔗 跨书连接 ' + nXl + ' 组</b><span>两三本书之间一条具体的连接，写明为什么连得上（卡片展开后能看到，也汇总在页面最底部）</span></div><div class="cm-arrow">▲ 连接的两端是</div>' +
+        '<div class="cm-layer"><b>📖 读书思维库条目</b><span>每本书里的一条笔记，点进去就是读书思维库原卡片</span></div>' +
+      '</div>';
     if(!q && !state.starOnly){
       html += '<div class="graph-wrap cm-map">' + conceptMapSVG(all) + '</div>' + conceptLegendHTML() +
         '<div class="graph-hint">规律地图：节点 = 一条概念（颜色 = 象限，数字和大小 = 涉及几本书），连线 = 两条规律之间的关系，悬停看说明，点击节点展开下面的卡片。</div>';
@@ -1406,7 +1600,7 @@
       if(quadHTML) body += '<div class="quad-block">' + quadHeaderHTML(quad) + quadHTML + '</div>';
     });
     html += body || '<div class="empty-hint">没有匹配的普世概念。</div>';
-    html += '<details class="cm-xl"><summary>🔗 跨书连接组（' + (BOOKS.crossLinks || []).length + ' 组，两三本书之间的具体连接，是上面概念的素材）</summary>' + crossBookGroupsHTML() + '</details>';
+    html += '<details class="cm-xl"><summary>🔗 全部跨书连接（' + nXl + ' 组，按归入的概念标注；第二层证据的总表）</summary>' + crossBookGroupsHTML() + '</details>';
     main.innerHTML = html;
   }
 
@@ -1445,20 +1639,18 @@
       (e.annotation ? '<div class="group-member-ann">🖊 ' + esc(e.annotation) + '</div>' : '') +
       '</div>';
   }
-  function crossLinkCardHTML(xl){
+  function crossLinkCardHTML(xl, inner){
     var members = xl.members.map(libById).filter(Boolean);
-    var books = [];
-    members.forEach(function(e){
-      var b = bookById(e.book);
-      if(b && books.indexOf(b.title) === -1) books.push(b.title);
-    });
+    var books = xlBooks(xl);
     var meta = XL_TYPE_META[xl.type] || { emoji: '🔗', label: xl.type };
-    return '<div class="cross-group">' +
-      '<div class="cross-group-head">' +
+    var cons = conceptsOfCrossLink(xl.id);
+    return '<div class="cross-group' + (inner ? ' inner' : '') + '" data-id="' + esc(xl.id) + '">' +
+      (inner ? '' : '<div class="cross-group-head">' +
         '<span class="xl-type-badge xl-type-' + esc(xl.type) + '">' + meta.emoji + ' ' + esc(meta.label) + '</span>' +
         '<span class="cross-group-books">📚 ' + books.map(esc).join(' × ') + '</span>' +
+        '<span class="xl-belongs">' + (cons.length ? '归入 ' + cons.map(function(c){ return '<span class="chip-jump" data-jump-concept="' + c.id + '">🌍 ' + esc(c.keyword) + ' →</span>'; }).join(' ') : '<span class="xl-orphan">还没归入任何概念</span>') + '</span>' +
       '</div>' +
-      '<div class="xl-law">' + esc(xl.law) + '</div>' +
+      '<div class="xl-law">' + esc(xl.law) + '</div>') +
       '<div class="xl-why">' + esc(xl.why) + '</div>' +
       '<div class="xl-members-label">参与条目（' + members.length + '）</div>' +
       members.map(groupMemberHTML).join('') +
@@ -1469,9 +1661,12 @@
     if(!groups.length) return '<div class="empty-hint">还没有发现跨书连接。</div>';
     var touched = {};
     groups.forEach(function(xl){ xl.members.forEach(function(id){ touched[id] = true; }); });
-    var html = '<div class="section-label" style="margin-top:20px;">🔗 跨学科连接组（' + groups.length + ' 组，' +
-      Object.keys(touched).length + ' 条条目参与）</div>';
-    html += groups.map(crossLinkCardHTML).join('');
+    var orphans = groups.filter(function(xl){ return !conceptsOfCrossLink(xl.id).length; });
+    var html = '<div class="graph-hint" style="margin-top:12px">' + groups.length + ' 组连接，' + Object.keys(touched).length + ' 条读书笔记参与。' +
+      (groups.length - orphans.length) + ' 组已经是上面某条普世概念的证据（每组右上角写着归入哪条，点击跳回概念卡片）；' +
+      orphans.length + ' 组只连了两本书、还撑不起一条独立的普世规律，排在最后，等以后读到第三本同类的书再升级成概念。</div>';
+    html += groups.filter(function(xl){ return orphans.indexOf(xl) === -1; }).map(function(xl){ return crossLinkCardHTML(xl); }).join('');
+    if(orphans.length) html += '<div class="section-label" style="margin-top:16px">⏳ 还没归入概念的连接（' + orphans.length + '）</div>' + orphans.map(function(xl){ return crossLinkCardHTML(xl); }).join('');
     return html;
   }
   // ---------- render: summary tab (书籍总结) ----------
@@ -1506,6 +1701,7 @@
         '<span class="bs-note">' + esc(r.note || ('素材：读书思维库 ' + libRefs.length + ' 条笔记 + 你当年的批注')) + '</span>';
     }
     if(libRefs.length) t += '<br><span class="bs-lib" data-jump-library="' + libRefs[0].id + '">📖 读书思维库 ' + libRefs.length + ' 条 →</span>';
+    if(r.bookId && NOTES.books[r.bookId]) t += '<br><span class="bs-lib" data-jump-notes="' + r.bookId + '">🗒 原始笔记 →</span>';
     return '<div class="' + cls + '" id="bs-' + esc(r.bookId || r.title) + '" data-id="bs-' + esc(r.bookId || r.title) + '"><div class="bs-cell bs-t">' + t + '</div>' +
       '<div class="bs-cell bs-b">' + (r.html || '') + '</div></div>';
   }
@@ -1543,6 +1739,163 @@
     main.innerHTML = html + '<div class="bs-sheet">' + body + '</div>';
   }
 
+  // ---------- render: 读书笔记 tab (data-tab="notes") ----------
+  // 数据：data/book-notes.json（src/importers/import_book_notes.py 从 Drive 原始笔记生成）。
+  // books[bookId] = [{src, kind, label, driveId, blocks:[[t, lv, html, mine, date?, quote?]]}]
+  // html 由导入脚本转义生成（只含 b/i/u/span style=color/mark/a + .mine/.nt-tag），不来自页面输入，所以直接插入。
+  // mine: 1 = 我的批注/举例（按我当年的批注颜色、[方括号]、微信读书「发表想法」识别），2 = 句式推测。
+  state.notesBook = null; state.notesSrc = {}; state.notesMineOnly = false; state.notesDepth = 99; state.notesCollapsed = {};
+  var NOTES_TEXT = null;
+  var KIND_ICON = {doc: '📄', xmind: '🧠', mm: '🗺', wx: '📱'};
+  var TAG_MEAN = {'辟': '精辟', '典': '经典'};
+  function notesBooksOrdered(){ return BOOKS.books.map(function(b){ return {b: b, entries: NOTES.books[b.id] || []}; }); }
+  function notesCount(entries){ var n = 0, m = 0; entries.forEach(function(e){ n += e.blocks.length; e.blocks.forEach(function(x){ if(x[3] === 1) m++; }); }); return {n: n, m: m}; }
+  function ntLineHTML(x, i, hasKids, collapsed){
+    if(x[0] === 'th'){
+      var tagOnly = stripTags(x[2]).trim();
+      var mine = TAG_MEAN[tagOnly] ? '<span class="nt-tag">' + esc(tagOnly) + '</span>' + TAG_MEAN[tagOnly] : x[2];
+      return '<div class="nt-th" data-i="' + i + '"><div class="nt-th-h">🖊 我的想法 · ' + esc(x[4] || '') + '</div>' +
+        '<div class="nt-th-mine">' + mine + '</div>' +
+        (x[5] ? '<div class="nt-th-q">原文：' + x[5] + '</div>' : '') + '</div>';
+    }
+    var cls = 'nt-line ' + x[0] + (x[3] === 1 ? ' m1' : x[3] === 2 ? ' m2' : '');
+    return '<div class="' + cls + '" data-i="' + i + '" style="margin-left:' + Math.min(x[1], 9) * 16 + 'px">' +
+      (hasKids ? '<span class="cv" data-nt-toggle="' + i + '">' + (collapsed ? '▸' : '▾') + '</span>' : '') +
+      (x[0] === 'li' && !hasKids ? '<span class="cv" style="cursor:default">•</span>' : '') +
+      x[2] + '</div>';
+  }
+  function ntBlocksHTML(entry, key){
+    var bl = entry.blocks, out = [], coll = state.notesCollapsed[key] || {};
+    var mineOnly = state.notesMineOnly, depth = state.notesDepth;
+    // 有没有子节点：下一行层级更深（标题行算作 -1 层，下面的都算子节点）
+    function lvOf(x){ return x[0] === 'h2' ? -3 : x[0] === 'h3' ? -2 : x[0] === 'h4' ? -1 : x[1]; }
+    var skipUntil = null;
+    for(var i = 0; i < bl.length; i++){
+      var x = bl[i], lv = lvOf(x);
+      if(skipUntil !== null){ if(lv > skipUntil) continue; skipUntil = null; }
+      if(mineOnly){ if(x[3]) out.push(ntLineHTML(x, i, false, false)); continue; }
+      if(x[0] === 'li' && x[1] >= depth) continue;
+      var kids = i + 1 < bl.length && lvOf(bl[i + 1]) > lv;
+      if(kids && x[0] === 'li' && x[1] + 1 >= depth) kids = false;
+      out.push(ntLineHTML(x, i, kids, !!coll[i]));
+      if(coll[i]) skipUntil = lv;
+    }
+    if(!out.length) return '<div class="empty-hint">' + (mineOnly ? '这一份里没识别到我的批注。' : '空') + '</div>';
+    return out.join('');
+  }
+  function renderNotesSearch(q){
+    if(!NOTES_TEXT){
+      NOTES_TEXT = [];
+      Object.keys(NOTES.books).forEach(function(bid){
+        NOTES.books[bid].forEach(function(e, ei){
+          e.blocks.forEach(function(x, i){ NOTES_TEXT.push({bid: bid, ei: ei, i: i, t: stripTags(x[2] + (x[5] ? ' ' + x[5] : '')).replace(/\s+/g, ' ')}); });
+        });
+      });
+    }
+    var hits = NOTES_TEXT.filter(function(r){ return r.t.toLowerCase().indexOf(q) !== -1; });
+    var html = '<div class="stat-pill" style="display:inline-block;margin-bottom:10px">读书笔记里找到 ' + hits.length + ' 处' + (hits.length > 300 ? '（只列前 300）' : '') + '</div><div class="nt-sheet">';
+    hits.slice(0, 300).forEach(function(r){
+      var b = bookById(r.bid), e = NOTES.books[r.bid][r.ei];
+      var k = r.t.toLowerCase().indexOf(q), a = Math.max(0, k - 40);
+      var snip = (a ? '…' : '') + r.t.slice(a, k + q.length + 80);
+      html += '<div class="nt-hit" data-nt-open="' + r.bid + '|' + e.src + '|' + r.i + '"><b class="k">' + esc(b ? b.title : r.bid) + '</b>' +
+        '<span class="nt-hl">' + KIND_ICON[e.kind] + ' ' + esc(snip) + '</span></div>';
+    });
+    if(!hits.length) html += '<div class="empty-hint">没有匹配的笔记。</div>';
+    main.innerHTML = html + '</div>';
+  }
+  function renderNotes(){
+    var q = state.search.toLowerCase();
+    if(q){ renderNotesSearch(q); return; }
+    var list = notesBooksOrdered();
+    if(!state.notesBook || !NOTES.books[state.notesBook]){
+      var first = list.filter(function(r){ return r.entries.length; })[0];
+      state.notesBook = state.notesBook && bookById(state.notesBook) ? state.notesBook : (first ? first.b.id : null);
+    }
+    var side = '', pick = '', lastDoc = null;
+    list.forEach(function(r){
+      if(r.b.docSource !== lastDoc){ lastDoc = r.b.docSource; side += '<div class="nt-side-h">' + esc(lastDoc || '') + '</div>'; }
+      var c = notesCount(r.entries);
+      side += '<button class="nt-bk' + (r.b.id === state.notesBook ? ' active' : '') + (r.entries.length ? '' : ' empty') + '" data-nt-book="' + r.b.id + '">' +
+        '<span>' + esc(r.b.title) + '</span><span class="n">' + (r.entries.length ? r.entries.map(function(e){ return KIND_ICON[e.kind]; }).join('') : '—') + '</span></button>';
+      pick += '<option value="' + r.b.id + '"' + (r.b.id === state.notesBook ? ' selected' : '') + '>' + esc(r.b.title) + (r.entries.length ? '' : '（无原始笔记）') + '</option>';
+    });
+    var b = bookById(state.notesBook), entries = NOTES.books[state.notesBook] || [];
+    var srcId = state.notesSrc[state.notesBook] || (entries[0] && entries[0].src);
+    var entry = entries.filter(function(e){ return e.src === srcId; })[0] || entries[0];
+    var libN = (BOOKS.library || []).filter(function(e){ return e.book === state.notesBook; });
+    var hasSum = SUMMARIES.rows.some(function(r){ return r.kind === 'book' && r.bookId === state.notesBook; });
+    var panel = '<select class="nt-mobile-pick" id="nt-pick">' + pick + '</select>';
+    if(b){
+      var c = notesCount(entries);
+      panel += '<div class="nt-head"><span class="nt-title">' + esc(b.title) + '</span>' +
+        (b.author ? '<span class="book-author">' + esc(b.author) + '</span>' : '') +
+        (hasSum ? '<span class="book-link" data-jump-summary="' + b.id + '">📝 书籍总结 →</span>' : '') +
+        (libN.length ? '<span class="book-link" data-jump-library="' + libN[0].id + '">📖 读书思维库 ' + libN.length + ' 条 →</span>' : '') +
+        '</div>';
+      if(!entries.length){
+        panel += '<div class="empty-hint">这本书在 Drive 里没有原始读书笔记（' + (b.status === 'in-progress' ? '只有书籍总结' : '原文档这一节是空的') + '）。</div>';
+      } else {
+        var key = state.notesBook + '|' + entry.src;
+        panel += '<div class="nt-tools">' + entries.map(function(e){
+            return '<button class="nt-src' + (e === entry ? ' active' : '') + '" data-nt-src="' + e.src + '">' + KIND_ICON[e.kind] + ' ' + esc(e.label.split(' · ')[0]) + '</button>';
+          }).join('') +
+          '<span style="flex:1"></span>' +
+          '<button class="nt-opt' + (state.notesMineOnly ? ' on' : '') + '" data-nt-mine="1">🖊 只看我的批注（' + entry.blocks.filter(function(x){ return x[3]; }).length + '）</button>' +
+          (entry.kind === 'wx' ? '' : '<button class="nt-opt" data-nt-depth="2"' + (state.notesDepth === 2 ? ' style="font-weight:700"' : '') + '>看 2 层</button>' +
+          '<button class="nt-opt" data-nt-depth="4"' + (state.notesDepth === 4 ? ' style="font-weight:700"' : '') + '>看 4 层</button>' +
+          '<button class="nt-opt" data-nt-depth="99"' + (state.notesDepth === 99 ? ' style="font-weight:700"' : '') + '>全部展开</button>') +
+          '</div>' +
+          '<div class="graph-hint" style="margin:0 0 8px">' + esc(entry.label) +
+          (entry.driveId ? ' · <a href="https://docs.google.com/document/d/' + esc(entry.driveId) + '/edit" target="_blank" rel="noopener">在 Drive 打开原文 ↗</a>' : '') +
+          ' · 共 ' + entry.blocks.length + ' 行，点 ▾ 可以折叠一个分支</div>' +
+          '<div class="nt-sheet" id="nt-sheet">' + ntBlocksHTML(entry, key) + '</div>';
+      }
+    }
+    main.innerHTML =
+      '<div class="nt-legend">' +
+        '<span><span class="sw" style="background:#e3edfb;color:#1d4fa8">蓝底蓝字</span> 我的批注/举例</span>' +
+        '<span><span class="sw" style="border-left:3px solid #1d5fbf;background:#eef4fd">左侧实线</span> 整行是我写的</span>' +
+        '<span><span class="sw" style="border-left:3px dashed #1d5fbf">左侧虚线</span> 没上色，按“比如我…”句式推测是我写的</span>' +
+        '<span><span class="nt-tag">啊</span><span class="nt-tag">辟</span> 我当年的反应标签</span>' +
+        '<span>其余颜色/加粗/下划线/底色 = 我当年在文档或 XMind 里标的原样</span>' +
+        '<span>📄 文档笔记 · 🧠 XMind · 🗺 思维导图 · 📱 微信读书划线+想法</span>' +
+      '</div>' +
+      '<div class="nt-wrap"><nav class="nt-side">' + side + '</nav><div class="nt-main">' + panel + '</div></div>';
+    var sel = document.getElementById('nt-pick');
+    if(sel) sel.addEventListener('change', function(){ state.notesBook = sel.value; window.scrollTo(0, 0); render(); });
+    var hdr = document.querySelector('header.top');
+    if(hdr) main.querySelector('.nt-side').style.setProperty('--nt-top', (hdr.getBoundingClientRect().height + 8) + 'px');
+  }
+  function notesClick(t){
+    var el;
+    if((el = t.closest('[data-nt-book]'))){ state.notesBook = el.getAttribute('data-nt-book'); state.notesMineOnly = false; render(); window.scrollTo(0, 0); return true; }
+    if((el = t.closest('[data-nt-src]'))){ state.notesSrc[state.notesBook] = el.getAttribute('data-nt-src'); render(); return true; }
+    if((el = t.closest('[data-nt-mine]'))){ state.notesMineOnly = !state.notesMineOnly; render(); return true; }
+    if((el = t.closest('[data-nt-depth]'))){ state.notesDepth = +el.getAttribute('data-nt-depth'); state.notesCollapsed = {}; render(); return true; }
+    if((el = t.closest('[data-nt-toggle]'))){
+      var key = state.notesBook + '|' + (state.notesSrc[state.notesBook] || NOTES.books[state.notesBook][0].src);
+      var c = state.notesCollapsed[key] = state.notesCollapsed[key] || {};
+      var i = el.getAttribute('data-nt-toggle'); c[i] = !c[i];
+      var y = window.scrollY; render(); window.scrollTo(0, y); return true;
+    }
+    if((el = t.closest('[data-nt-open]'))){ var p = el.getAttribute('data-nt-open').split('|'); jumpToNotes(p[0], p[1], +p[2]); return true; }
+    if((el = t.closest('[data-jump-notes]'))){ jumpToNotes(el.getAttribute('data-jump-notes')); return true; }
+    return false;
+  }
+  function jumpToNotes(bookId, src, line){
+    pushNav();
+    state.tab = 'notes'; setActiveTab('notes'); state.search = ''; searchInput.value = '';
+    state.notesBook = bookId; state.notesMineOnly = false; state.notesDepth = 99;
+    if(src) state.notesSrc[bookId] = src;
+    render();
+    requestAnimationFrame(function(){
+      var el = line != null ? main.querySelector('#nt-sheet [data-i="' + line + '"]') : null;
+      if(el){ el.scrollIntoView({block: 'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 1600); }
+      else window.scrollTo(0, 0);
+    });
+  }
+
   // ---------- render: books tab ----------
   function renderBooks(){
     var q = state.search.toLowerCase();
@@ -1571,6 +1924,7 @@
           (b.discipline ? '<span class="cm-disc-tag">' + esc(b.discipline) + '</span>' : '') +
           '<div class="book-links">' +
             (summaryOf[b.id] ? '<span class="book-link" data-jump-summary="' + b.id + '">📝 总结 →</span>' : '') +
+            (NOTES.books[b.id] ? '<span class="book-link" data-jump-notes="' + b.id + '">🗒 原始笔记 →</span>' : '') +
             cons.map(function(c){ return '<span class="book-link" data-jump-concept="' + c.id + '">🌍 ' + esc(c.keyword) + '</span>'; }).join('') +
             libRefs.map(function(e){ return '<span class="book-link" data-jump-library="' + e.id + '">📖 ' + esc(e.keyword || e.id) + '</span>'; }).join('') +
           '</div>' +
@@ -1761,6 +2115,7 @@
     if(jumpKB){ jumpToKB(jumpKB.getAttribute('data-jump-kb')); return; }
     var jumpCon = t.closest && t.closest('[data-jump-concept],[data-jump-pyramid]');
     if(jumpCon){ jumpToConcept(jumpCon.getAttribute('data-jump-concept') || jumpCon.getAttribute('data-jump-pyramid')); return; }
+    if(t.closest && notesClick(t)) return;
     var jumpSum = t.closest && t.closest('[data-jump-summary]');
     if(jumpSum){ jumpToSummary(jumpSum.getAttribute('data-jump-summary')); return; }
     var jumpLib = t.closest && t.closest('[data-jump-library]');
@@ -1817,6 +2172,7 @@
     else if(state.tab === 'quotes') renderQuotes();
     else if(state.tab === 'timeline') renderTimeline();
     else if(state.tab === 'summary') renderSummary();
+    else if(state.tab === 'notes') renderNotes();
     else if(state.tab === 'library') renderLibrary();
     else if(state.tab === 'graph') renderGraph();
     else renderBooks();
