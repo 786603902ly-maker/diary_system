@@ -412,6 +412,9 @@
   .book-status.notes-only{background:#7da0db;}
   .rl-wrap{overflow-x:auto;}
   .doc-items li.old{opacity:.72;}
+  .doc-items li.q-item{border-left:3px solid var(--quote-accent, #8a5cf6);background:color-mix(in srgb, var(--quote-accent, #8a5cf6) 7%, transparent);border-radius:0 6px 6px 0;}
+  .doc-items li.q-item .qtext{font-style:normal;margin-top:3px;white-space:pre-wrap;}
+  .q-tag{display:inline-block;font-size:.7rem;font-weight:600;color:var(--quote-accent, #8a5cf6);border:1px solid currentColor;border-radius:999px;padding:0 6px;margin:0 4px 0 2px;vertical-align:1px;}
   .rl-table{border-collapse:collapse;font-size:12.5px;min-width:760px;width:100%;}
   .rl-table th,.rl-table td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left;}
   .rl-table th{background:var(--bg-sunken);font-weight:600;font-size:12px;}
@@ -985,12 +988,25 @@
       var k = normDate(it.date) || normDate(stripHTML(it.h).slice(0, 40)) || last; last = k;
       var ci = mc.ctxFor[ii];
       var ctx = (ci !== undefined) ? ctxToggleHTML(p.id + '::case::' + ci + '::ctx', p.cases[ci].context) : '';
-      list.push({k: k, n: list.length, html: '<li class="lv' + Math.min(3, it.lv || 0) + ' hist">' + it.h + ctx + '</li>'});
+      list.push({k: k, n: list.length, t: it.h, html: '<li class="lv' + Math.min(3, it.lv || 0) + ' hist">' + it.h + ctx + '</li>'});
     });
     extra.forEach(function(o){
       var key = p.id + '::case::' + o.i;
-      list.push({k: normDate(o.c.date), n: list.length, html: '<li class="lv0 hist' + (o.c.era === 'root' ? ' old' : '') + '"><b>(' + esc(o.c.date || '') + ')</b>\u00a0<span class="editable" data-key="' + key + '">' + fieldHTML(key, o.c.text) + '</span>' +
+      list.push({k: normDate(o.c.date), n: list.length, t: o.c.text, html: '<li class="lv0 hist' + (o.c.era === 'root' ? ' old' : '') + '"><b>(' + esc(o.c.date || '') + ')</b>\u00a0<span class="editable" data-key="' + key + '">' + fieldHTML(key, o.c.text) + '</span>' +
         ctxToggleHTML(key + '::ctx', o.c.context) + '</li>'});
+    });
+    // 原话按日期插进同一条时间线：原文照抄、不加工，用「💬 我的原话」标签和引用样式区分。
+    // 原话整句已经出现在某条历史回溯里的，不再重复，只给那条打上标签。
+    var normTxt = function(t){ return stripHTML(t || '').replace(/[\s\u3000-\u303f\uff00-\uffef.,;:!?'"()\[\]\-—…“”‘’]/g, ''); };
+    var histTexts = list.map(function(e){ return normTxt(e.t); });  // 只比对可见正文，不含折叠的原始日记片段
+    (p.quotes || []).forEach(function(qt, idx){
+      var nq = normTxt(qt.text);
+      var hit = -1;
+      if(nq.length >= 8) histTexts.forEach(function(t, i){ if(hit === -1 && t.indexOf(nq) !== -1) hit = i; });
+      if(hit !== -1){ list[hit].html = list[hit].html.replace('</li>', '<span class="q-tag">💬 含我的原话</span></li>'); return; }
+      var key = p.id + '::quote::' + idx;
+      list.push({k: normDate(qt.date), n: list.length, html: '<li class="lv0 hist q-item"><span class="q-tag">💬 我的原话</span> <b>(' + esc(qt.date || '') + ')</b><div class="qtext editable" data-key="' + key + '">' + fieldHTML(key, qt.text) + '</div>' +
+        ctxToggleHTML(key + '::ctx', qt.context) + '</li>'});
     });
     list.sort(function(a, b){ return (a.k || '0') < (b.k || '0') ? -1 : (a.k || '0') > (b.k || '0') ? 1 : a.n - b.n; });
     return list;
@@ -1001,7 +1017,6 @@
     var docCore = docSec(p, DOC_CORE), docAct = docSec(p, DOC_ACTION), docHist = docSec(p, DOC_HIST);
     var mc = matchCasesToDoc(p);
     var extra = cases.map(function(c, i){ return {c: c, i: i}; }).filter(function(o){ return !mc.matched[o.i]; });
-    var quotesHTML = quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
     var coreKey = p.id + '::core';
     var actionKey = p.id + '::action';
     var html = '<div class="pcard-body">';
@@ -1025,7 +1040,7 @@
     });
     var histList = mergedHistory(p, docHist, mc, extra);
     if(histList.length){
-      html += '<div class="section-label">⏳ 历史回溯（' + histList.length + ' 条）</div>' +
+      html += '<div class="section-label" data-id="q-' + p.id + '">⏳ 历史回溯（' + histList.length + ' 条' + (quotes.length ? '，含 💬 原话' : '') + '）</div>' +
         (docHist && docHist.html ? '<div class="rich">' + docHist.html + '</div>' : '') +
         '<ul class="doc-items rich">' + histList.map(function(e){ return e.html; }).join('') + '</ul>';
     }
@@ -1034,7 +1049,6 @@
         d.sections.map(function(sec){ return '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') + (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>'; }).join('') +
         '</details>';
     });
-    if(quotesHTML) html += '<div class="section-label" data-id="q-' + p.id + '">📖 原话</div>' + quotesHTML;
     if(quotes.length) html += '<button class="jump-link" data-jump-quotes="' + p.id + '">在原话集中查看这条的全部原话 →</button>';
     html += bookRefChipsHTML(p) + '</div>';
     return html;
