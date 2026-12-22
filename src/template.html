@@ -147,6 +147,9 @@
   .pc-title{font-size:.76rem;color:var(--ink-soft);line-height:1.45;font-weight:600;}
   .pc-core{font-size:.78rem;color:var(--ink-soft);line-height:1.55;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;}
   .pcard.expanded .pc-core{display:none;}
+  .em-red{color:#d0312d;} .em-bold{font-weight:700;color:var(--ink);} .em-red.em-bold{color:#d0312d;}
+  :root[data-theme="dark"] .em-red{color:#ff7a70;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .em-red{color:#ff7a70;} }
   .pc-core.diary-core,.pcard.expanded .pc-core.diary-core{display:block;-webkit-line-clamp:unset;font-size:.82rem;line-height:1.65;}
   .pc-more{font-size:.66rem;color:var(--accent-ink);margin-top:4px;}
   .pcard.expanded .pc-more{display:none;}
@@ -590,6 +593,20 @@
     if(ov && ov.html != null) return ov.html;
     return esc(plain || '');
   }
+  // 日记卡片：沿用旧版思维库里标红/加粗的关键词（p.emph = [{f:'core'|'action'|'cases', t, s:'red'|'bold'|'redbold'}]）
+  function emphFieldHTML(p, cat, key, plain){
+    var h = fieldHTML(key, plain);
+    var ov = overlay[key];
+    if(ov && ov.html != null) return h;
+    (p.emph || []).forEach(function(e){
+      if(e.f !== cat) return;
+      var t = esc(e.t), i = h.indexOf(t);
+      if(i < 0) return;
+      var cls = e.s === 'redbold' ? 'em-red em-bold' : (e.s === 'red' ? 'em-red' : 'em-bold');
+      h = h.slice(0, i) + '<span class="' + cls + '">' + t + '</span>' + h.slice(i + t.length);
+    });
+    return h;
+  }
   // 富文本字段：数据里自带的 HTML（构建时由导入脚本生成并转义过，只含 b/i/u/span/mark/a）
   function richHTML(key, html, plain){
     FALLBACK[key] = plain || '';
@@ -929,7 +946,7 @@
     var key = p.id + '::case::' + o.i;
     var ctxKey = key + '::ctx';
     return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div>' +
-      '<div class="ctext editable" data-key="' + key + '">' + fieldHTML(key, o.c.text) + '</div>' +
+      '<div class="ctext editable" data-key="' + key + '">' + emphFieldHTML(p, 'cases', key, o.c.text) + '</div>' +
       ctxToggleHTML(ctxKey, o.c.context) + '</div>';
   }
 
@@ -963,7 +980,7 @@
     if(acts.length){
       html += '<div class="section-label">🧭 行动指南</div><ul class="act-list">' + acts.map(function(a, i){
         var k = p.id + '::action::' + i;
-        return '<li class="editable" data-key="' + k + '">' + fieldHTML(k, a) + '</li>';
+        return '<li class="editable" data-key="' + k + '">' + emphFieldHTML(p, 'action', k, a) + '</li>';
       }).join('') + '</ul>';
     }
     var cases = (p.cases || []).map(function(c, i){ return {c: c, i: i}; });
@@ -999,7 +1016,7 @@
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
         '</div>' +
         '<div class="pc-full">' +
-          '<div class="pc-core diary-core editable" data-key="' + p.id + '::core">' + fieldHTML(p.id + '::core', p.core) + '</div>' +
+          '<div class="pc-core diary-core editable" data-key="' + p.id + '::core">' + emphFieldHTML(p, 'core', p.id + '::core', p.core) + '</div>' +
           (expanded ? '' : '<div class="pc-more">' + [[].concat(p.action || []).length ? '行动指南' : '', caseCount ? ('📎 ' + caseCount + ' 个案例') : '', quoteCount ? ('💬 ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + ' · 点开看全部</div>') +
         '</div>' +
       '</div>' +
