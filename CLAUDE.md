@@ -37,6 +37,10 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 - 双向链接：日记卡片 `libRefs` → 读书思维库；读书思维库卡片渲染时反查 `libRefs`（`principlesCitingLib()`）显示
   「📔 日记思维库」chip，**只改 `libRefs` 一处**。`book-os.json` 的 `concepts[].mindOsRefs` 也由 libRefs 推出，
   改了 libRefs 要同步重算。Tab 名改为「日记思维库」。
+- 读书侧补齐（2026-12-22 同日）：原先 11 本 notes-only + 小岛经济学的原始笔记已逐本读完，拆成 72 条读书思维库条目
+  （`LIB-*` 各子类续号），这些书 `status` 改为 `distilled`。活出生命的意义/谈话的力量/最好的告别/众病之王 4 本
+  Drive 里只有几行书籍总结，已由各自 1 条完整覆盖，保持 `in-progress`。日记↔读书链接逐条复核：删掉 8 条讲不清机制的
+  弱链接，89/91 条日记卡片有链接；DEO-D-50、LEG-B-40 暂无对应书中观点，不硬连。
 - 新日记融入：同一观点 → 往该条 `cases`/`quotes` 追加并更新 `lastDate`/`mentions`；新观点 → 新卡片（子类最大号 +10）。
   不再写进 `doc.sections`。原话照抄，同事真名换成 [上级]/[同事]。
 

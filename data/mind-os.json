@@ -387,10 +387,13 @@
       ],
       "libRefs": [
         "LIB-MAS-A-170",
-        "LIB-MAS-A-150"
+        "LIB-MAS-A-150",
+        "LIB-MAS-A-330",
+        "LIB-MAS-A-250"
       ],
       "bookRefs": [
-        "UC-01"
+        "UC-01",
+        "UC-10"
       ]
     },
     {
@@ -710,7 +713,10 @@
       "libRefs": [
         "LIB-MAS-B-40",
         "LIB-MAS-B-110",
-        "LIB-MAS-B-120"
+        "LIB-MAS-B-120",
+        "LIB-MAS-B-240",
+        "LIB-MAS-B-260",
+        "LIB-MAS-A-270"
       ],
       "bookRefs": [
         "UC-02",
@@ -824,7 +830,8 @@
       ],
       "libRefs": [
         "LIB-MAS-A-180",
-        "LIB-MAS-B-80"
+        "LIB-MAS-B-80",
+        "LIB-MAS-B-260"
       ],
       "bookRefs": [
         "UC-09"
@@ -1033,7 +1040,8 @@
       ],
       "libRefs": [
         "LIB-MAS-A-50",
-        "LIB-MAS-A-180"
+        "LIB-MAS-A-180",
+        "LIB-MAS-A-260"
       ],
       "bookRefs": [
         "UC-01",
@@ -1332,7 +1340,8 @@
         }
       ],
       "libRefs": [
-        "LIB-MAS-A-230"
+        "LIB-MAS-A-230",
+        "LIB-MAS-A-300"
       ]
     },
     {
@@ -1544,6 +1553,9 @@
           "date": "2019-10-07",
           "text": "计划制定要”细分精算“（一个个小任务，清楚的时间）并”切实可行“（规定时间内能做完）"
         }
+      ],
+      "libRefs": [
+        "LIB-MAS-B-280"
       ]
     },
     {
@@ -1741,7 +1753,10 @@
       "libRefs": [
         "LIB-MAS-B-20",
         "LIB-MAS-B-90",
-        "LIB-DEO-A-20"
+        "LIB-DEO-A-20",
+        "LIB-MAS-B-210",
+        "LIB-MAS-B-300",
+        "LIB-DEO-A-180"
       ],
       "bookRefs": [
         "UC-14"
@@ -1816,7 +1831,9 @@
       ],
       "libRefs": [
         "LIB-MAS-B-30",
-        "LIB-INW-A-20"
+        "LIB-INW-A-20",
+        "LIB-MAS-B-290",
+        "LIB-INW-B-310"
       ],
       "bookRefs": [
         "UC-01"
@@ -1923,7 +1940,9 @@
       "libRefs": [
         "LIB-INW-B-10",
         "LIB-MAS-B-70",
-        "LIB-MAS-C-240"
+        "LIB-MAS-C-240",
+        "LIB-MAS-B-200",
+        "LIB-INW-B-380"
       ],
       "bookRefs": [
         "UC-10",
@@ -2111,7 +2130,8 @@
       ],
       "libRefs": [
         "LIB-MAS-B-40",
-        "LIB-LEG-B-40"
+        "LIB-LEG-B-40",
+        "LIB-MAS-B-320"
       ],
       "bookRefs": [
         "UC-04",
@@ -2239,7 +2259,8 @@
       ],
       "libRefs": [
         "LIB-MAS-B-40",
-        "LIB-DEO-C-20"
+        "LIB-DEO-C-20",
+        "LIB-MAS-B-320"
       ],
       "bookRefs": [
         "UC-09"
@@ -2459,10 +2480,7 @@
       "libRefs": [
         "LIB-MAS-B-60",
         "LIB-MAS-B-80",
-        "LIB-INW-A-130"
-      ],
-      "bookRefs": [
-        "UC-04"
+        "LIB-MAS-B-300"
       ]
     },
     {
@@ -2584,7 +2602,8 @@
         "LIB-MAS-C-260",
         "LIB-INW-B-50",
         "LIB-INW-B-70",
-        "LIB-MAS-C-70"
+        "LIB-MAS-C-70",
+        "LIB-MAS-C-300"
       ],
       "bookRefs": [
         "UC-03"
@@ -2717,10 +2736,12 @@
       "libRefs": [
         "LIB-INW-B-20",
         "LIB-INW-B-190",
-        "LIB-MAS-C-90"
+        "LIB-MAS-C-90",
+        "LIB-DEO-A-180"
       ],
       "bookRefs": [
-        "UC-11"
+        "UC-11",
+        "UC-14"
       ]
     },
     {
@@ -2846,7 +2867,9 @@
       ],
       "libRefs": [
         "LIB-MAS-C-30",
-        "LIB-MAS-C-60"
+        "LIB-MAS-C-60",
+        "LIB-MAS-C-280",
+        "LIB-MAS-C-290"
       ],
       "bookRefs": [
         "UC-09"
@@ -3032,7 +3055,8 @@
       ],
       "libRefs": [
         "LIB-MAS-B-100",
-        "LIB-MAS-A-10"
+        "LIB-MAS-A-10",
+        "LIB-INW-B-360"
       ]
     },
     {
@@ -3131,7 +3155,8 @@
         }
       ],
       "libRefs": [
-        "LIB-DEO-A-130"
+        "LIB-DEO-A-130",
+        "LIB-MAS-C-270"
       ]
     },
     {
@@ -3190,8 +3215,7 @@
         }
       ],
       "libRefs": [
-        "LIB-INW-B-20",
-        "LIB-DEO-C-30"
+        "LIB-INW-B-20"
       ]
     },
     {
@@ -3471,10 +3495,10 @@
         }
       ],
       "libRefs": [
-        "LIB-INW-A-680"
+        "LIB-MAS-B-110"
       ],
       "bookRefs": [
-        "UC-05"
+        "UC-02"
       ]
     },
     {
@@ -3500,7 +3524,10 @@
           "text": "时时复盘总结的成功者分享可信，批判的是误打误撞后凑鸡汤的少数。"
         }
       ],
-      "quotes": []
+      "quotes": [],
+      "libRefs": [
+        "LIB-INW-A-810"
+      ]
     },
     {
       "id": "INW-A-80",
@@ -3543,6 +3570,10 @@
           "date": "2025-03-10",
           "text": "人生是你得到一些什么,就必定会失去一些什么"
         }
+      ],
+      "libRefs": [
+        "LIB-INW-B-370",
+        "LIB-INW-B-300"
       ]
     },
     {
@@ -3613,7 +3644,9 @@
       ],
       "libRefs": [
         "LIB-INW-A-10",
-        "LIB-MAS-A-130"
+        "LIB-MAS-A-130",
+        "LIB-INW-A-790",
+        "LIB-LEG-A-420"
       ],
       "bookRefs": [
         "UC-12",
@@ -3704,7 +3737,8 @@
       ],
       "libRefs": [
         "LIB-INW-B-270",
-        "LIB-MAS-C-50"
+        "LIB-MAS-C-50",
+        "LIB-INW-B-370"
       ],
       "bookRefs": [
         "UC-02",
@@ -3757,7 +3791,7 @@
         }
       ],
       "libRefs": [
-        "LIB-INW-B-50"
+        "LIB-INW-B-320"
       ]
     },
     {
@@ -3827,7 +3861,9 @@
         }
       ],
       "libRefs": [
-        "LIB-INW-B-160"
+        "LIB-INW-B-160",
+        "LIB-INW-B-400",
+        "LIB-INW-B-410"
       ],
       "bookRefs": [
         "UC-14"
@@ -3880,7 +3916,10 @@
         }
       ],
       "libRefs": [
-        "LIB-LEG-A-150"
+        "LIB-INW-A-670"
+      ],
+      "bookRefs": [
+        "UC-08"
       ]
     },
     {
@@ -3926,7 +3965,8 @@
       ],
       "libRefs": [
         "LIB-DEO-A-70",
-        "LIB-INW-B-80"
+        "LIB-INW-B-80",
+        "LIB-DEO-A-160"
       ],
       "bookRefs": [
         "UC-15"
@@ -4016,7 +4056,10 @@
           "text": "朋友回国伤感，聚散离别是生命的一部分。"
         }
       ],
-      "quotes": []
+      "quotes": [],
+      "libRefs": [
+        "LIB-DEO-B-140"
+      ]
     },
     {
       "id": "INW-B-80",
@@ -4320,7 +4363,8 @@
       ],
       "libRefs": [
         "LIB-INW-B-80",
-        "LIB-DEO-A-60"
+        "LIB-DEO-A-60",
+        "LIB-DEO-A-170"
       ],
       "bookRefs": [
         "UC-14"
@@ -4435,7 +4479,8 @@
       ],
       "quotes": [],
       "libRefs": [
-        "LIB-DEO-A-30"
+        "LIB-DEO-A-30",
+        "LIB-DEO-A-150"
       ]
     },
     {
@@ -4540,7 +4585,8 @@
       ],
       "libRefs": [
         "LIB-DEO-B-10",
-        "LIB-DEO-B-30"
+        "LIB-DEO-B-30",
+        "LIB-DEO-B-170"
       ]
     },
     {
@@ -4703,7 +4749,8 @@
       ],
       "libRefs": [
         "LIB-LEG-A-100",
-        "LIB-DEO-B-130"
+        "LIB-DEO-B-130",
+        "LIB-DEO-B-160"
       ],
       "bookRefs": [
         "UC-12",
@@ -4790,7 +4837,8 @@
       ],
       "quotes": [],
       "libRefs": [
-        "LIB-LEG-B-40"
+        "LIB-LEG-B-40",
+        "LIB-DEO-B-150"
       ],
       "bookRefs": [
         "UC-04"
@@ -4972,6 +5020,9 @@
           "date": "2018-02-12",
           "text": "她不爽是有原因的，我不能接受她的情绪化也有自己的考量。但是，最重要的，还是彼此理解。"
         }
+      ],
+      "libRefs": [
+        "LIB-DEO-C-100"
       ]
     },
     {
@@ -5108,6 +5159,9 @@
           "date": "2025-04-24",
           "text": "自己已经从那个“接受爱”的人变成了“给予爱”的人"
         }
+      ],
+      "libRefs": [
+        "LIB-DEO-C-90"
       ]
     },
     {
@@ -5174,7 +5228,7 @@
         }
       ],
       "libRefs": [
-        "LIB-MAS-A-20"
+        "LIB-DEO-C-80"
       ]
     },
     {
@@ -5251,7 +5305,8 @@
       ],
       "quotes": [],
       "libRefs": [
-        "LIB-DEO-D-50"
+        "LIB-DEO-D-50",
+        "LIB-DEO-D-130"
       ]
     },
     {
@@ -5280,7 +5335,9 @@
       ],
       "quotes": [],
       "libRefs": [
-        "LIB-DEO-D-70"
+        "LIB-DEO-D-70",
+        "LIB-DEO-D-120",
+        "LIB-DEO-D-140"
       ]
     },
     {
@@ -5344,10 +5401,7 @@
           "text": "用马斯洛激励孩子：社交需求去交朋友，尊重需求去多学习。"
         }
       ],
-      "quotes": [],
-      "libRefs": [
-        "LIB-DEO-D-70"
-      ]
+      "quotes": []
     },
     {
       "id": "LEG-A-10",
@@ -5600,7 +5654,8 @@
       "libRefs": [
         "LIB-LEG-A-150",
         "LIB-LEG-A-320",
-        "LIB-LEG-A-380"
+        "LIB-LEG-A-380",
+        "LIB-LEG-A-410"
       ],
       "bookRefs": [
         "UC-13"
@@ -5930,7 +5985,8 @@
         }
       ],
       "libRefs": [
-        "LIB-LEG-B-40"
+        "LIB-LEG-B-40",
+        "LIB-LEG-B-210"
       ],
       "bookRefs": [
         "UC-04"
@@ -5985,7 +6041,8 @@
       "libRefs": [
         "LIB-LEG-B-50",
         "LIB-LEG-B-70",
-        "LIB-LEG-B-160"
+        "LIB-LEG-B-160",
+        "LIB-LEG-B-200"
       ],
       "bookRefs": [
         "UC-07"
@@ -6018,13 +6075,7 @@
           "text": "柔柔周岁礼，感恩家里所有人良性的他者贡献精神。"
         }
       ],
-      "quotes": [],
-      "libRefs": [
-        "LIB-LEG-B-40"
-      ],
-      "bookRefs": [
-        "UC-04"
-      ]
+      "quotes": []
     },
     {
       "id": "LEG-C-10",
