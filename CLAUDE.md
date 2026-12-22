@@ -20,6 +20,26 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 稀释，完整细节在时间线的"健康追踪"分类里看。完整规则见 `UPDATE.md` 的"「时间线记录」Tab"
 一节。
 
+## 2026-12-22 第三轮：日记思维库推倒重做（最先读，和下文冲突时以这节为准）
+
+用户觉得旧思维库是"原文档 + 网页补充"拼起来的两套系统、概念硬塞在一张卡里，要求忽略「00日记思维库2026」，
+从 2017 年之后的日记原文全量重读、重新梳理。已完成：
+- `data/mind-os.json` 的 `principles[]` 是新版 91 条（12 个子类，ID 仍是 `MAS-A-10` 这种）。旧 128 条整体存档在
+  `data/mind-os-v1-archive.json`（不渲染）。**principle 不再有 `doc` / `recency` / `cluster` / `mergedIds`**；
+  `import_siweiku.py` 已作废，不要再跑。
+- 每条字段：`keyword`（几个字标题）/`title`（一行副标题）/`core`（一段话解释，用我的口吻）/`action[]`（可无）/
+  `cases[{date,text}]`（我的案例与笔记，按日期）/`quotes[{date,text}]`（原话，逐字取自日记原文，已脚本核对过）/
+  `firstDate`·`lastDate`·`mentions`（= cases+quotes 的不同日期数）/`libRefs[LIB-id]`（读书思维库里讲同一件事的条目）/
+  `bookRefs[UC-id]`（由 libRefs 推出：概念的 members 包含该 LIB 条目）。
+- 规则（用户原话定的）：一卡一观点，两个概念就拆两张卡（如"拉伸区"和"后台消化"分开），讲同一件事的合并（如微习惯
+  与不好高骛远）；没有的结构不硬凑；卡片头标"💡 首次提出 日期"；默认每个子类按 `mentions` 降序，顶部"⇅"切换成按
+  `lastDate`；主视图只有标题/副标题/解释，点开平铺行动指南 → 案例与笔记 → 原话集 → 读书链接，不要更多子层级。
+- 双向链接：日记卡片 `libRefs` → 读书思维库；读书思维库卡片渲染时反查 `libRefs`（`principlesCitingLib()`）显示
+  「📔 日记思维库」chip，**只改 `libRefs` 一处**。`book-os.json` 的 `concepts[].mindOsRefs` 也由 libRefs 推出，
+  改了 libRefs 要同步重算。Tab 名改为「日记思维库」。
+- 新日记融入：同一观点 → 往该条 `cases`/`quotes` 追加并更新 `lastDate`/`mentions`；新观点 → 新卡片（子类最大号 +10）。
+  不再写进 `doc.sections`。原话照抄，同事真名换成 [上级]/[同事]。
+
 ## 2026-12-19 第二轮：一站式管理 + 新日记更新流程（先读）
 
 **网页是主版本，Drive 原始资料是底稿，两边都要保住。** 用户以后在网页上维护思维库，但随时可能要导出

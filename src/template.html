@@ -120,6 +120,12 @@
   .sc-count{font-size:.68rem;color:var(--ink-faint);font-weight:400;background:var(--bg-sunken);border-radius:999px;padding:2px 8px;}
   .cluster-h{font-size:.72rem;font-weight:600;color:var(--ink-faint);margin:12px 0 6px;padding-left:9px;border-left:2px solid var(--line);}
   .cluster-h:first-child{margin-top:0;}
+  .pc-first{font-size:.68rem;color:var(--ink-faint);margin-bottom:2px;letter-spacing:.02em;}
+  .pc-mentions{font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 7px;}
+  .pc-diary{font-size:.8rem;}
+  .act-list{margin:4px 0 10px 1.1em;padding:0;line-height:1.7;}
+  .act-list li{margin:2px 0;}
+  .case-list .case-item{margin-bottom:6px;}
 
   /* ---------- card grid (flat, expand-in-place) ---------- */
   .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;align-items:start;}
@@ -141,6 +147,7 @@
   .pc-title{font-size:.76rem;color:var(--ink-soft);line-height:1.45;font-weight:600;}
   .pc-core{font-size:.78rem;color:var(--ink-soft);line-height:1.55;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;}
   .pcard.expanded .pc-core{display:none;}
+  .pc-core.diary-core,.pcard.expanded .pc-core.diary-core{display:block;-webkit-line-clamp:unset;font-size:.82rem;line-height:1.65;}
   .pc-more{font-size:.66rem;color:var(--accent-ink);margin-top:4px;}
   .pcard.expanded .pc-more{display:none;}
   .rich mark{color:#111;border-radius:2px;padding:0 1px;}
@@ -479,12 +486,13 @@
       <div class="controls">
         <div class="search-box"><input id="search" type="text" placeholder="搜索关键词 / 原话 / 书名 / 论点…" /></div>
         <button class="toggle-pill" id="recent-toggle"><span class="dot"></span>只看近 3–4 年</button>
+        <button class="toggle-pill" id="sort-toggle" title="每个大类里的排序方式">⇅ <span id="sort-label">按提及次数</span></button>
         <button class="toggle-pill" id="star-toggle"><span class="dot star-dot">★</span>只看重点</button>
         <span class="stat-pill" id="stat-pill" hidden></span>
       </div>
       <div class="tabs" role="tablist">
         <div class="tab-group">
-          <button class="tab active" data-tab="kb">思维库</button>
+          <button class="tab active" data-tab="kb">日记思维库</button>
           <button class="tab" data-tab="quotes">原话集</button>
           <button class="tab" data-tab="timeline">时间线记录</button>
         </div>
@@ -543,7 +551,7 @@
   var NOTES = JSON.parse(document.getElementById('book-notes-data').textContent);
   var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
   var TIMELINE_START = DATA.meta.timelineStart || '2017-09-25';
-  var state = { tab:'kb', search:'', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
+  var state = { tab:'kb', search:'', kbSort:'mentions', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
 
   var $ = function(sel, el){ return (el||document).querySelector(sel); };
   var main = $('#main');
@@ -785,6 +793,13 @@
     recentToggle.classList.toggle('on', state.recentOnly);
     render();
   });
+  var sortToggle = $('#sort-toggle');
+  sortToggle.addEventListener('click', function(){
+    state.kbSort = state.kbSort === 'mentions' ? 'recent' : 'mentions';
+    $('#sort-label').textContent = state.kbSort === 'mentions' ? '按提及次数' : '按最近新增';
+    sortToggle.classList.toggle('on', state.kbSort === 'recent');
+    render();
+  });
   var starToggle = $('#star-toggle');
   starToggle.addEventListener('click', function(){
     state.starOnly = !state.starOnly;
@@ -844,7 +859,17 @@
     return (BOOKS.library || []).filter(function(e){ return e.quadrant === qid && (!scid || e.subcat === scid); });
   }
   function isRecentEnough(p){
-    return p.recency === 'recent' || p.recency === 'mixed' || p.recency === 'evergreen';
+    return String(p.lastDate || '') >= String((DATA.meta.primaryEraStart || 2022));
+  }
+  // 日记思维库排序：默认按提及次数（我反复写到的排前面），可切换成按最近一次新增案例的日期
+  function sortPrinciples(list){
+    return list.slice().sort(function(a, b){
+      if(state.kbSort === 'recent') return String(b.lastDate || '').localeCompare(String(a.lastDate || '')) || (b.mentions || 0) - (a.mentions || 0);
+      return (b.mentions || 0) - (a.mentions || 0) || String(a.firstDate || '').localeCompare(String(b.firstDate || ''));
+    });
+  }
+  function principlesCitingLib(libId){
+    return DATA.principles.filter(function(p){ return (p.libRefs || []).indexOf(libId) !== -1; });
   }
   function isStarred(id){ return !!overlay[id + '::star']; }
 
@@ -852,7 +877,8 @@
     if(matchText(effectiveText(p.id + '::title', p.title), q)) return true;
     if(matchText(effectiveText(p.id + '::keyword', p.keyword), q)) return true;
     if(matchText(effectiveText(p.id + '::core', p.core), q)) return true;
-    if(matchText(effectiveText(p.id + '::action', p.action), q)) return true;
+    var acts = [].concat(p.action || []);
+    for(var a = 0; a < acts.length; a++){ if(matchText(effectiveText(p.id + '::action::' + a, acts[a]), q)) return true; }
     if(p.doc){
       if(!p._docText) p._docText = stripHTML(p.doc.title + ' ' + p.doc.sections.map(function(sec){ return sec.label + ' ' + sec.html + ' ' + sec.items.map(function(it){ return it.h; }).join(' '); }).join(' ')).toLowerCase();
       if(matchText(p._docText, q)) return true;
@@ -915,171 +941,66 @@
       ctxToggleHTML(ctxKey, qt.context) + '</div>';
   }
 
-  function bookRefChipsHTML(p){
-    var refs = p.bookRefs || [];
-    if(!refs.length) return '';
-    var chips = refs.map(function(ref){
-      var cid = resolveConceptId(ref), c = cid && conceptById(cid);
-      return '<span class="chip-jump" data-jump-concept="' + (cid || ref) + '">🌍 普世概念 · ' + esc(c ? c.keyword : ref) + ' →</span>';
-    }).join('');
-    return '<div class="link-chips">' + chips + '</div>';
-  }
 
-  // ---------- 思维库卡片：以「00日记思维库2026」原文（p.doc，保留加粗/颜色）为主，网页新增内容为补充 ----------
-  var DOC_CORE = '原始深度解析', DOC_ACTION = '行动指南', DOC_HIST = '⏳ 历史回溯';
-  function docSec(p, label){
-    var secs = (p.doc && p.doc.sections) || [];
-    for(var i = 0; i < secs.length; i++) if(secs[i].label === label) return secs[i];
-    return null;
-  }
-  function useDocCore(p){ return !!docSec(p, DOC_CORE); }
-  function docSecInlineHTML(sec){
-    // 卡片预览用：段落 + 子项拼成一段
-    var h = sec.html || '';
-    (sec.items || []).forEach(function(it){ h += (h ? '<br>' : '') + it.h; });
-    return h;
-  }
-  function principlePreviewHTML(p){
-    var sec = useDocCore(p) ? docSec(p, DOC_CORE) : null;
-    return sec ? richHTML(p.id + '::core', docSecInlineHTML(sec), p.core) : fieldHTML(p.id + '::core', p.core);
-  }
-  function bigrams(t){ var o = {}; t = stripHTML(t).replace(/\s+/g, ''); for(var i = 0; i < t.length - 1; i++) o[t.substr(i, 2)] = 1; return o; }
-  function simScore(a, b){
-    var A = bigrams(a), B = bigrams(b), n = 0, na = 0, nb = 0, k;
-    for(k in A){ na++; if(B[k]) n++; } for(k in B) nb++;
-    return (na && nb) ? n / Math.min(na, nb) : 0;
-  }
-  // 网页里的 cases 有一部分就是从原文"历史回溯"整理出来的：同一年份且文字高度重合的视为同一条，
-  // 只显示原文那条（并把网页上挂的原始日记片段 context 接到原文条目上），其余作为"补充案例"。
-  function matchCasesToDoc(p){
-    var hist = docSec(p, DOC_HIST);
-    var items = hist ? hist.items : [];
-    var cases = p.cases || [];
-    var ctxFor = {}, matched = {};
-    cases.forEach(function(c, ci){
-      var y = String(c.date || '').slice(0, 4);
-      var best = -1, bestS = 0;
-      items.forEach(function(it, ii){
-        if(String(it.date || '').slice(0, 4) !== y && stripHTML(it.h).indexOf(y) === -1) return;
-        var sc = simScore(c.text, it.h);
-        if(sc > bestS){ bestS = sc; best = ii; }
-      });
-      if(best !== -1 && bestS >= 0.3){ matched[ci] = true; if(c.context && !ctxFor[best]) ctxFor[best] = ci; }
+  // ---------- 日记思维库卡片（2026-12-22 重做）：一卡一观点。主视图 = 首次提出时间 + 标题 + 副标题 + 一段解释；
+  // 点开平铺：行动指南 → 我的案例与笔记（按日期）→ 原话集（原文照抄）→ 读书思维库/普世概念链接。不再有子层级。
+  function libRefChipsHTML(p){
+    var chips = '';
+    (p.libRefs || []).forEach(function(id){
+      var e = libById(id); if(!e) return;
+      var b = bookById(e.book);
+      chips += '<span class="chip-jump" data-jump-library="' + id + '" title="' + esc(e.title) + '">📚 ' + esc(e.keyword) + (b ? ' · ' + esc(b.title) : '') + ' →</span>';
     });
-    return { matched: matched, ctxFor: ctxFor };
-  }
-  function docItemsHTML(p, items, isHist, ctxFor){
-    if(!items || !items.length) return '';
-    return '<ul class="doc-items rich">' + items.map(function(it, ii){
-      var ci = ctxFor ? ctxFor[ii] : undefined;
-      var ctx = (ci !== undefined) ? ctxToggleHTML(p.id + '::case::' + ci + '::ctx', p.cases[ci].context) : '';
-      return '<li class="lv' + Math.min(3, it.lv || 0) + (isHist ? ' hist' : '') + '">' + it.h + ctx + '</li>';
-    }).join('') + '</ul>';
-  }
-  // 原文历史回溯 + 网页上补的案例 → 一条按日期排序的列表（没日期的原文条目跟着前一条走）
-  function normDate(d){
-    var m = String(d || '').match(/(\d{4})(?:[\/\-.](\d{1,2}))?(?:[\/\-.](\d{1,2}))?/);
-    if(!m) return '';
-    return m[1] + '-' + ('0' + (m[2] || '0')).slice(-2) + '-' + ('0' + (m[3] || '0')).slice(-2);
-  }
-  function mergedHistory(p, docHist, mc, extra){
-    var list = [], last = '';
-    ((docHist && docHist.items) || []).forEach(function(it, ii){
-      var k = normDate(it.date) || normDate(stripHTML(it.h).slice(0, 40)) || last; last = k;
-      var ci = mc.ctxFor[ii];
-      var ctx = (ci !== undefined) ? ctxToggleHTML(p.id + '::case::' + ci + '::ctx', p.cases[ci].context) : '';
-      list.push({k: k, n: list.length, t: it.h, html: '<li class="lv' + Math.min(3, it.lv || 0) + ' hist">' + it.h + ctx + '</li>'});
+    (p.bookRefs || []).forEach(function(ref){
+      var cid = resolveConceptId(ref), c = cid && conceptById(cid);
+      chips += '<span class="chip-jump" data-jump-concept="' + (cid || ref) + '">🌍 普世概念 · ' + esc(c ? c.keyword : ref) + ' →</span>';
     });
-    extra.forEach(function(o){
-      var key = p.id + '::case::' + o.i;
-      list.push({k: normDate(o.c.date), n: list.length, t: o.c.text, html: '<li class="lv0 hist' + (o.c.era === 'root' ? ' old' : '') + '"><b>(' + esc(o.c.date || '') + ')</b>\u00a0<span class="editable" data-key="' + key + '">' + fieldHTML(key, o.c.text) + '</span>' +
-        ctxToggleHTML(key + '::ctx', o.c.context) + '</li>'});
-    });
-    // 原话按日期插进同一条时间线：原文照抄、不加工，用「💬 我的原话」标签和引用样式区分。
-    // 原话整句已经出现在某条历史回溯里的，不再重复，只给那条打上标签。
-    var normTxt = function(t){ return stripHTML(t || '').replace(/[\s\u3000-\u303f\uff00-\uffef.,;:!?'"()\[\]\-—…“”‘’]/g, ''); };
-    var histTexts = list.map(function(e){ return normTxt(e.t); });  // 只比对可见正文，不含折叠的原始日记片段
-    (p.quotes || []).forEach(function(qt, idx){
-      var nq = normTxt(qt.text);
-      var hit = -1;
-      if(nq.length >= 8) histTexts.forEach(function(t, i){ if(hit === -1 && t.indexOf(nq) !== -1) hit = i; });
-      if(hit !== -1){ list[hit].html = list[hit].html.replace('</li>', '<span class="q-tag">💬 含我的原话</span></li>'); return; }
-      var key = p.id + '::quote::' + idx;
-      list.push({k: normDate(qt.date), n: list.length, html: '<li class="lv0 hist q-item"><span class="q-tag">💬 我的原话</span> <b>(' + esc(qt.date || '') + ')</b><div class="qtext editable" data-key="' + key + '">' + fieldHTML(key, qt.text) + '</div>' +
-        ctxToggleHTML(key + '::ctx', qt.context) + '</li>'});
-    });
-    list.sort(function(a, b){ return (a.k || '0') < (b.k || '0') ? -1 : (a.k || '0') > (b.k || '0') ? 1 : a.n - b.n; });
-    return list;
+    return chips ? '<div class="section-label">🔗 读书里讲的同一件事</div><div class="link-chips">' + chips + '</div>' : '';
   }
   function pcardDetailHTML(p){
-    var quotes = p.quotes || [];
-    var cases = p.cases || [];
-    var docCore = docSec(p, DOC_CORE), docAct = docSec(p, DOC_ACTION), docHist = docSec(p, DOC_HIST);
-    var mc = matchCasesToDoc(p);
-    var extra = cases.map(function(c, i){ return {c: c, i: i}; }).filter(function(o){ return !mc.matched[o.i]; });
-    var coreKey = p.id + '::core';
-    var actionKey = p.id + '::action';
     var html = '<div class="pcard-body">';
-    // 解析 / 行动指南 / 历史回溯各只出现一次：原文和网页补充已在数据里合并成一份（2026-12-19 用户要求）
-    if(docCore){
-      html += (docCore.html ? '<div class="core rich editable" data-key="' + coreKey + '">' + richHTML(coreKey, docCore.html, p.core) + '</div>' : '') +
-        docItemsHTML(p, docCore.items);
-    } else {
-      html += '<div class="core editable" data-key="' + coreKey + '">' + fieldHTML(coreKey, p.core) + '</div>';
+    var acts = [].concat(p.action || []);
+    if(acts.length){
+      html += '<div class="section-label">🧭 行动指南</div><ul class="act-list">' + acts.map(function(a, i){
+        var k = p.id + '::action::' + i;
+        return '<li class="editable" data-key="' + k + '">' + fieldHTML(k, a) + '</li>';
+      }).join('') + '</ul>';
     }
-    if(docAct){
-      html += '<div class="action rich"><b>行动指南</b>' + (docAct.html ? '<span class="editable" data-key="' + actionKey + '">' + richHTML(actionKey, docAct.html, p.action) + '</span>' : '') +
-        docItemsHTML(p, docAct.items) + '</div>';
-    } else if(p.action){
-      html += '<div class="action"><b>行动指南　</b><span class="editable" data-key="' + actionKey + '">' + fieldHTML(actionKey, p.action) + '</span></div>';
+    var cases = (p.cases || []).map(function(c, i){ return {c: c, i: i}; });
+    if(cases.length){
+      html += '<div class="section-label">📎 我的案例与笔记（' + cases.length + '）</div><div class="case-list">' +
+        cases.map(function(o){ return caseItemHTML(p, o, false); }).join('') + '</div>';
     }
-    ((p.doc && p.doc.sections) || []).forEach(function(sec){
-      if(sec.label === DOC_CORE || sec.label === DOC_ACTION || sec.label === DOC_HIST) return;
-      html += '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') +
-        (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>';
-    });
-    var histList = mergedHistory(p, docHist, mc, extra);
-    if(histList.length){
-      html += '<div class="section-label" data-id="q-' + p.id + '">⏳ 历史回溯（' + histList.length + ' 条' + (quotes.length ? '，含 💬 原话' : '') + '）</div>' +
-        (docHist && docHist.html ? '<div class="rich">' + docHist.html + '</div>' : '') +
-        '<ul class="doc-items rich">' + histList.map(function(e){ return e.html; }).join('') + '</ul>';
+    var quotes = p.quotes || [];
+    if(quotes.length){
+      html += '<div class="section-label" data-id="q-' + p.id + '">💬 原话集（' + quotes.length + '）</div>' +
+        quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
     }
-    (p.docMerged || []).forEach(function(d){
-      html += '<details class="cm-merged"><summary>📄 合并前的原文条目 ' + esc(d.id) + '：' + esc(d.title) + '</summary>' +
-        d.sections.map(function(sec){ return '<div class="doc-sec rich">' + (sec.label ? '<div class="doc-sec-h">' + esc(sec.label) + '</div>' : '') + (sec.html ? '<div>' + sec.html + '</div>' : '') + docItemsHTML(p, sec.items) + '</div>'; }).join('') +
-        '</details>';
-    });
-    if(quotes.length) html += '<button class="jump-link" data-jump-quotes="' + p.id + '">在原话集中查看这条的全部原话 →</button>';
-    html += bookRefChipsHTML(p) + '</div>';
+    html += libRefChipsHTML(p) + '</div>';
     return html;
   }
-
   function principleCardHTML(p){
     var quoteCount = (p.quotes || []).length;
+    var caseCount = (p.cases || []).length;
     var starred = isStarred(p.id);
     var expanded = !!state.expanded[p.id];
-    var badge = p.recency === 'evergreen'
-      ? '<span class="b-evergreen" title="旧年但至今仍适用的主教训">⏳ 长效</span>'
-      : (isRecentEnough(p) ? '<span class="b-recent" title="近3–4年"></span>' : '');
-    var hist = docSec(p, DOC_HIST);
-    var nHist = (hist ? hist.items.length : 0);
-    var mcc = matchCasesToDoc(p);
-    var nMore = nHist + (p.cases || []).filter(function(c, i){ return !mcc.matched[i]; }).length;
+    var first = String(p.firstDate || '');
     return '<article class="pcard' + (expanded ? ' expanded' : '') + (starred ? ' starred' : '') + '" data-id="' + p.id + '">' +
       '<div class="pcard-head" data-id="' + p.id + '" tabindex="0">' +
         '<button class="star-btn" data-id="' + p.id + '" title="标记重点">' + (starred ? '★' : '☆') + '</button>' +
         '<div class="pcard-head-text">' +
+          '<div class="pc-first mono" title="最近一次写到：' + esc(p.lastDate || '') + '">💡 首次提出 ' + esc(first) + '</div>' +
           '<div class="pc-kw editable" data-key="' + p.id + '::keyword">' + fieldHTML(p.id + '::keyword', p.keyword) + '</div>' +
           '<div class="pc-title editable" data-key="' + p.id + '::title">' + fieldHTML(p.id + '::title', p.title) + '</div>' +
         '</div>' +
-        '<div class="pc-meta">' + badge +
-          (quoteCount ? '<button class="b-quote" data-id="' + p.id + '" title="查看原话">❝ ' + quoteCount + '</button>' : '') +
+        '<div class="pc-meta">' +
+          '<span class="pc-mentions" title="在 ' + (p.mentions || 0) + ' 天的日记里写到">×' + (p.mentions || 0) + '</span>' +
           '<span class="pc-id mono">' + p.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
         '</div>' +
         '<div class="pc-full">' +
-          '<div class="pc-core rich">' + principlePreviewHTML(p) + '</div>' +
-          '<div class="pc-more">' + [(docSec(p, DOC_ACTION) || p.action) ? '行动指南' : '', nMore ? ('⏳ ' + nMore + ' 个案例') : '', quoteCount ? ('❝ ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + (expanded ? '' : ' · 点开看全部') + '</div>' +
+          '<div class="pc-core diary-core editable" data-key="' + p.id + '::core">' + fieldHTML(p.id + '::core', p.core) + '</div>' +
+          (expanded ? '' : '<div class="pc-more">' + [[].concat(p.action || []).length ? '行动指南' : '', caseCount ? ('📎 ' + caseCount + ' 个案例') : '', quoteCount ? ('💬 ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + ' · 点开看全部</div>') +
         '</div>' +
       '</div>' +
       (expanded ? pcardDetailHTML(p) : '') +
@@ -1180,6 +1101,9 @@
     conceptsOfLib(e.id).forEach(function(c){
       chips += '<span class="chip-jump" data-jump-concept="' + c.id + '" title="' + esc(c.title) + '">🌍 ' + esc(c.keyword) + ' →</span>';
     });
+    principlesCitingLib(e.id).forEach(function(p){
+      chips += '<span class="chip-jump chip-diary" data-jump-kb="' + p.id + '" title="' + esc(p.title) + '">📔 日记思维库 · ' + esc(p.keyword) + ' →</span>';
+    });
     var seen = {};
     (libAdjacency()[e.id] || []).forEach(function(xl){
       var meta = XL_TYPE_META[xl.type] || { emoji: '🔗' };
@@ -1215,6 +1139,7 @@
           '<div class="pc-title editable" data-key="' + e.id + '::title">' + fieldHTML(e.id + '::title', e.title) + '</div>' +
         '</div>' +
         '<div class="pc-meta">' +
+          (principlesCitingLib(e.id).length ? '<span class="pc-diary" title="日记里也写到过">📔</span>' : '') +
           (b ? '<span class="pc-books" title="' + esc(b.title) + '">📖 ' + esc(b.title.length > 6 ? b.title.slice(0,6)+'…' : b.title) + '</span>' : '') +
           '<span class="pc-id mono">' + e.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
@@ -1256,7 +1181,7 @@
     if(state.recentOnly) list = list.filter(isRecentEnough);
     if(state.starOnly) list = list.filter(function(p){ return isStarred(p.id); });
     if(q) list = list.filter(function(p){ return principleMatchesSearch(p, q); });
-    return list;
+    return sortPrinciples(list);
   }
   function filteredTruths(qid, scid, q){
     var list = truthsOf(qid, scid);
@@ -1295,7 +1220,7 @@
       '<div class="qgroup-head">' +
         '<span class="pc-id mono">' + p.id + '</span>' +
         '<span class="qgroup-title editable" data-key="' + p.id + '::title">' + fieldHTML(p.id + '::title', p.title) + '</span>' +
-        '<button class="jump-link-btn" data-jump-kb="' + p.id + '">← 思维库</button>' +
+        '<button class="jump-link-btn" data-jump-kb="' + p.id + '">← 日记思维库</button>' +
       '</div>' + quotesHTML + '</div>';
   }
   function renderQuotes(){
@@ -2223,6 +2148,7 @@
   function renderControls(){
     var family = TAB_FAMILY[state.tab];
     recentToggle.hidden = family !== 'mindos';
+    sortToggle.hidden = state.tab !== 'kb';
     var statPill = $('#stat-pill');
     statPill.hidden = family !== 'bookos';
     if(family === 'bookos'){
