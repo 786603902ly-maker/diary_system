@@ -41,6 +41,8 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
   （`LIB-*` 各子类续号），这些书 `status` 改为 `distilled`。活出生命的意义/谈话的力量/最好的告别/众病之王 4 本
   Drive 里只有几行书籍总结，已由各自 1 条完整覆盖，保持 `in-progress`。日记↔读书链接逐条复核：删掉 8 条讲不清机制的
   弱链接，89/91 条日记卡片有链接；DEO-D-50、LEG-B-40 暂无对应书中观点，不硬连。
+- 重点格式：principle 可带 `emph[{f:core|action|cases, t, s:red|bold|redbold}]`，只沿用旧版（v1 存档 doc 里）标红/加粗、且在新文字里逐字出现的关键词，
+  渲染时由 `emphFieldHTML()` 套样式，文字本身不改；原话集不加格式。宁少勿滥，目前 16 张卡 23 处。
 - 新日记融入：同一观点 → 往该条 `cases`/`quotes` 追加并更新 `lastDate`/`mentions`；新观点 → 新卡片（子类最大号 +10）。
   不再写进 `doc.sections`。原话照抄，同事真名换成 [上级]/[同事]。
 
