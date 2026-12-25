@@ -140,6 +140,7 @@
   .pcard-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:12px 13px;cursor:pointer;}
   .pc-full{flex-basis:100%;padding-left:24px;min-width:0;margin-top:-4px;}
   .pcard.expanded .pc-full{display:none;}
+  .pcard.expanded .pc-full.diary-full{display:block;}
   .star-btn{flex:none;border:none;background:none;cursor:pointer;font-size:.95rem;color:var(--ink-faint);line-height:1;padding:1px;}
   .pcard.starred .star-btn{color:var(--star);}
   .pcard-head-text{flex:1;min-width:0;}
@@ -1015,7 +1016,7 @@
           '<span class="pc-id mono">' + p.id + '</span>' +
           '<span class="pc-chev">' + (expanded ? '▲' : '▾') + '</span>' +
         '</div>' +
-        '<div class="pc-full">' +
+        '<div class="pc-full diary-full">' +
           '<div class="pc-core diary-core editable" data-key="' + p.id + '::core">' + emphFieldHTML(p, 'core', p.id + '::core', p.core) + '</div>' +
           (expanded ? '' : '<div class="pc-more">' + [[].concat(p.action || []).length ? '行动指南' : '', caseCount ? ('📎 ' + caseCount + ' 个案例') : '', quoteCount ? ('💬 ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + ' · 点开看全部</div>') +
         '</div>' +
