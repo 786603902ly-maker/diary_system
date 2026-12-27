@@ -20,6 +20,8 @@ NOTES_FILE = ROOT / "data" / "book-notes.json"
 TEMPLATE_FILE = ROOT / "src" / "template.html"
 PWA_DIR = ROOT / "src" / "pwa"
 OUT_FILE = ROOT / "index.html"
+PRIVATE_CTX = ROOT / "data" / "private" / "case-context.json"  # 案例当天日记原文，只进私密 Artifact，不进仓库
+PRIVATE_OUT = ROOT / "index.private.html"
 SITE_DIR = ROOT / "site"
 
 PWA_HEAD = """<!doctype html>
@@ -72,6 +74,24 @@ def main():
     out = out.replace("__BOOK_NOTES_DATA__", inline_json(notes))
     OUT_FILE.write_text(out, encoding="utf-8")
     build_site(out)
+
+    # 私密版（发布到 Artifact）：把案例的当天日记原文并进去；公开仓库/Pages 版不带原文
+    if PRIVATE_CTX.exists():
+        ctx = json.loads(PRIVATE_CTX.read_text(encoding="utf-8"))
+        priv = json.loads(json.dumps(mind_os))
+        priv.setdefault("meta", {})["privateContext"] = True
+        n = 0
+        for p in priv["principles"]:
+            for c in p.get("cases", []):
+                k = f"{p['id']}|{c['date']}|{c['text']}"
+                if k in ctx:
+                    c["context"] = ctx[k]; n += 1
+        pout = template.replace("__MIND_OS_DATA__", inline_json(priv))
+        pout = pout.replace("__BOOK_OS_DATA__", inline_json(book_os))
+        pout = pout.replace("__BOOK_SUMMARIES_DATA__", inline_json(summaries))
+        pout = pout.replace("__BOOK_NOTES_DATA__", inline_json(notes))
+        PRIVATE_OUT.write_text(pout, encoding="utf-8")
+        print(f"private build {PRIVATE_OUT} with {n} case contexts")
 
     distilled = sum(1 for b in book_os["books"] if b.get("status") != "queued")
     print(
