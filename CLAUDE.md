@@ -43,6 +43,11 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
   弱链接，89/91 条日记卡片有链接；DEO-D-50、LEG-B-40 暂无对应书中观点，不硬连。
 - 重点格式：principle 可带 `emph[{f:core|action|cases, t, s:red|bold|redbold}]`，只沿用旧版（v1 存档 doc 里）标红/加粗、且在新文字里逐字出现的关键词，
   渲染时由 `emphFieldHTML()` 套样式，文字本身不改；原话集不加格式。宁少勿滥，目前 16 张卡 23 处。
+- 案例原文（2026-12-27，用户选"只放私密网页"）：点「我的案例与笔记」任一句展开当天日记原文、再点收起，原话集不再单列。
+  原文存在 `data/private/case-context.json`（gitignore，备份在 /mnt/project-files/mindos-rework/private/），键 = `id|date|text`，
+  **不进仓库、不进 Pages**。`build.py` 有这个文件时额外生成 `index.private.html`（meta.privateContext=true），**Artifact 发布用它**；
+  公开的 index.html / site/ 不带原文，保留原话集。612/618 条找到原文；原文里同事名已换 [上级]/[同事]，涉及长辈的句子已去掉。
+  排序"⇅"第二项 = 按 `lastDate`，标签"按最近感悟"。
 - 新日记融入：同一观点 → 往该条 `cases`/`quotes` 追加并更新 `lastDate`/`mentions`；新观点 → 新卡片（子类最大号 +10）。
   不再写进 `doc.sections`。原话照抄，同事真名换成 [上级]/[同事]。
 
@@ -357,7 +362,7 @@ python3 src/build.py     # 改完 data/mind-os.json、data/book-os.json 或 src/
                           # 后重新生成 index.html——不管改的是哪一边的数据，只需要跑这一个脚本
 ```
 
-发布用 `Artifact` 工具，`file_path` 传 `index.html`，`url` 传上面的固定链接，
+发布用 `Artifact` 工具，`file_path` 传 `index.private.html`（有私密原文时；否则 `index.html`），`url` 传上面的固定链接，
 `capabilities` 传 `{"downloads": true}`（编辑系统的导出功能要用）。
 **同时部署 GitHub Pages 版**：`bash src/deploy_pages.sh`（把 build.py 生成的 `site/` 强推到
 `gh-pages` 分支）。改完记得 `git add` + commit + push 到当前分支（不要新建分支，除非用户要求）。

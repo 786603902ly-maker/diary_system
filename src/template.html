@@ -198,6 +198,9 @@
   .ctx-toggle{font-size:.68rem;color:var(--accent-ink);background:none;border:none;cursor:pointer;padding:0;margin-top:5px;text-decoration:underline;text-underline-offset:2px;display:inline-block;}
   .ctx-panel{display:none;margin-top:6px;padding:9px 11px;background:var(--bg-sunken);border-radius:var(--radius-sm);font-size:.8rem;color:var(--ink-soft);white-space:pre-wrap;}
   .ctx-panel.open{display:block;}
+  .case-click .ctext{cursor:pointer;} .case-click .ctext:hover{color:var(--ink);}
+  .ctx-hint{color:var(--ink-faint);font-size:.7rem;} .ctx-none{color:var(--ink-faint);font-style:italic;}
+  .sl-hint{font-weight:400;color:var(--ink-faint);margin-left:8px;font-size:.68rem;}
   .root-toggle{font-size:.76rem;color:var(--ink-faint);cursor:pointer;border:1px dashed var(--line);background:none;border-radius:var(--radius-sm);padding:6px 12px;display:inline-block;margin-top:2px;}
   .root-toggle:hover{border-color:var(--accent);color:var(--accent);}
   .root-cases{display:none;margin-top:9px;}
@@ -550,6 +553,8 @@
 <script>
 (function(){
   var DATA = JSON.parse(document.getElementById('mind-os-data').textContent);
+  // 私密版才带案例当天日记原文（点案例展开）；公开版没有原文，保留原话集
+  var PRIVATE_CTX = !!(DATA.meta && DATA.meta.privateContext);
   var BOOKS = JSON.parse(document.getElementById('book-os-data').textContent);
   var SUMMARIES = JSON.parse(document.getElementById('book-summaries-data').textContent);
   var NOTES = JSON.parse(document.getElementById('book-notes-data').textContent);
@@ -814,7 +819,7 @@
   var sortToggle = $('#sort-toggle');
   sortToggle.addEventListener('click', function(){
     state.kbSort = state.kbSort === 'mentions' ? 'recent' : 'mentions';
-    $('#sort-label').textContent = state.kbSort === 'mentions' ? '按提及次数' : '按最近新增';
+    $('#sort-label').textContent = state.kbSort === 'mentions' ? '按提及次数' : '按最近感悟';
     sortToggle.classList.toggle('on', state.kbSort === 'recent');
     render();
   });
@@ -944,11 +949,15 @@
   }
 
   function caseItemHTML(p, o, recentClass){
+    if(!PRIVATE_CTX) return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div><div class="ctext editable" data-key="' + p.id + '::case::' + o.i + '">' + emphFieldHTML(p, 'cases', p.id + '::case::' + o.i, o.c.text) + '</div></div>';
     var key = p.id + '::case::' + o.i;
     var ctxKey = key + '::ctx';
-    return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div>' +
-      '<div class="ctext editable" data-key="' + key + '">' + emphFieldHTML(p, 'cases', key, o.c.text) + '</div>' +
-      ctxToggleHTML(ctxKey, o.c.context) + '</div>';
+    var open = !!state.showCtxFor[ctxKey];
+    var ctx = o.c.context;
+    // 点一句案例 → 展开当天日记原文，再点收起（原话集已合进这里）
+    return '<div class="case-item case-click' + (recentClass ? ' recent' : '') + (open ? ' ctx-open' : '') + '" data-ctx="' + ctxKey + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div>' +
+      '<div class="ctext editable" data-key="' + key + '">' + emphFieldHTML(p, 'cases', key, o.c.text) + '<span class="ctx-hint">' + (ctx ? (open ? ' ▲' : ' ▾') : '') + '</span></div>' +
+      '<div class="ctx-panel' + (open ? ' open' : '') + '">' + (ctx ? esc(ctx) : '<span class="ctx-none">没找到当天的日记原文</span>') + '</div></div>';
   }
 
   function quoteBlockHTML(p, qt, idx){
@@ -990,7 +999,7 @@
         cases.map(function(o){ return caseItemHTML(p, o, false); }).join('') + '</div>';
     }
     var quotes = p.quotes || [];
-    if(quotes.length){
+    if(!PRIVATE_CTX && quotes.length){
       html += '<div class="section-label" data-id="q-' + p.id + '">💬 原话集（' + quotes.length + '）</div>' +
         quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
     }
@@ -1018,7 +1027,7 @@
         '</div>' +
         '<div class="pc-full diary-full">' +
           '<div class="pc-core diary-core editable" data-key="' + p.id + '::core">' + emphFieldHTML(p, 'core', p.id + '::core', p.core) + '</div>' +
-          (expanded ? '' : '<div class="pc-more">' + [[].concat(p.action || []).length ? '行动指南' : '', caseCount ? ('📎 ' + caseCount + ' 个案例') : '', quoteCount ? ('💬 ' + quoteCount + ' 条原话') : ''].filter(Boolean).join(' · ') + ' · 点开看全部</div>') +
+          (expanded ? '' : '<div class="pc-more">' + [[].concat(p.action || []).length ? '行动指南' : '', caseCount ? ('📎 ' + caseCount + ' 个案例') : ''].filter(Boolean).join(' · ') + ' · 点开看全部</div>') +
         '</div>' +
       '</div>' +
       (expanded ? pcardDetailHTML(p) : '') +
@@ -2141,6 +2150,15 @@
       var id2 = rootToggle.getAttribute('data-id');
       state.showRootFor[id2] = !state.showRootFor[id2];
       render(); return;
+    }
+    var caseClick = t.closest && t.closest('.case-click');
+    if(caseClick && !(state.editMode && t.closest('.editable')) && !t.closest('.ctx-panel')){
+      var ck = caseClick.getAttribute('data-ctx');
+      state.showCtxFor[ck] = !state.showCtxFor[ck];
+      caseClick.classList.toggle('ctx-open', !!state.showCtxFor[ck]);
+      var pn = caseClick.querySelector('.ctx-panel'); if(pn) pn.classList.toggle('open', !!state.showCtxFor[ck]);
+      var hn = caseClick.querySelector('.ctx-hint'); if(hn && hn.textContent) hn.textContent = state.showCtxFor[ck] ? ' ▲' : ' ▾';
+      return;
     }
     var ctxToggle = t.closest && t.closest('.ctx-toggle');
     if(ctxToggle){
