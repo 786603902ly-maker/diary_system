@@ -46,7 +46,7 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 - 案例原文（2026-12-27，用户选"只放私密网页"）：点「我的案例与笔记」任一句展开当天日记原文、再点收起，原话集不再单列。
   原文存在 `data/private/case-context.json`（gitignore，备份在 /mnt/project-files/mindos-rework/private/），键 = `id|date|text`，
   **不进仓库、不进 Pages**。`build.py` 有这个文件时额外生成 `index.private.html`（meta.privateContext=true），**Artifact 发布用它**；
-  公开的 index.html / site/ 不带原文，保留原话集。612/618 条找到原文；原文里同事名已换 [上级]/[同事]，涉及长辈的句子已去掉。
+  公开的 index.html / site/ 不带原文：点案例展开同一天的原话（quotes[]，每条原话都有同日期案例），没原话的案例不可点，也不再单列原话集。612/618 条找到原文；原文里同事名已换 [上级]/[同事]，涉及长辈的句子已去掉。
   排序"⇅"第二项 = 按 `lastDate`，标签"按最近感悟"。
 - 新日记融入：同一观点 → 往该条 `cases`/`quotes` 追加并更新 `lastDate`/`mentions`；新观点 → 新卡片（子类最大号 +10）。
   不再写进 `doc.sections`。原话照抄，同事真名换成 [上级]/[同事]。
