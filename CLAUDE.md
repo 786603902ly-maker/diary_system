@@ -20,6 +20,23 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 稀释，完整细节在时间线的"健康追踪"分类里看。完整规则见 `UPDATE.md` 的"「时间线记录」Tab"
 一节。
 
+## 2026-12-29 日记本 Tab（`data-tab="diary"`，和下文冲突时以这节为准）
+
+左侧年份折叠 + 日期，右侧 2015–2026 全部日记原文连续滚动（OneNote 式），和日记思维库双向跳转。
+- **完整原文只在私密 Artifact**：`data/private/diary.json` + `data/private/diary-img/`（gitignore，备份在
+  `/mnt/project-files/mindos-rework/private/diary/`，`raw/` 里是 11 份年度 PDF 和新日记文档的 HTML）。新会话先从备份拷回 `data/private/`。
+  公开版（index.html / site/）的日记本 Tab 只有说明和去私密网页的链接，案例展开后的按钮是 `Artifact 链接#d-日期`。原文不脱敏（用户要完整版）。
+- **发布私密 Artifact 改为多文件**：`build.py` 生成 `private-site/`，用 `publish_files` 发布 `index.html` + `diary.json` + `diary-img/*`
+  （没变的文件可以不传，默认保留）。只传 index.html 也行，但 diary.json 改了必须一起传。
+- 提取脚本 `src/importers/diary/`（在工作目录里跑，原件放 `raw/`，图片先用 `pdfimages -png raw/Y.pdf img/Y/i` 导出）：
+  `dump.py Y`（PDF → pkl，2 Tr 渲染模式 = 模拟加粗）→ `gen.py`（段落/加粗/颜色/高亮/下划线/列表/标签/表格/图片 → HTML；会自查字数，
+  打印里出现 `LEN` 就是漏字）→ `final.py <仓库路径>`（写 diary.json、diary-img，并生成 `data/case-diary.json`）。
+- `data/case-diary.json`：案例键 `id|date|text` → `[日记编号, 段落序号]`，只有编号，提交进仓库；build 时写进 `cases[].nb`。
+  **改了案例的文字或日期要重跑 final.py**，否则那条的跳转按钮会消失。
+- 新日记流程多一步：重新导出「002025年日记part2 &2026」为 HTML 覆盖 `raw/2026.html`，重跑 gen.py、final.py，发布时带上 diary.json。
+- 日期规则：以标题里的日期为准，年份默认用 PDF 的年份；标题没日期用 OneNote 创建日期；都没有就放在当年末尾标"无日期"。
+- 案例按日期显示的排序在渲染时做，**不要重排 `cases[]` 数组**（本机编辑的 key 用的是数组下标）。
+
 ## 2026-12-22 第三轮：日记思维库推倒重做（最先读，和下文冲突时以这节为准）
 
 用户觉得旧思维库是"原文档 + 网页补充"拼起来的两套系统、概念硬塞在一张卡里，要求忽略「00日记思维库2026」，
@@ -362,7 +379,7 @@ python3 src/build.py     # 改完 data/mind-os.json、data/book-os.json 或 src/
                           # 后重新生成 index.html——不管改的是哪一边的数据，只需要跑这一个脚本
 ```
 
-发布用 `Artifact` 工具，`file_path` 传 `index.private.html`（有私密原文时；否则 `index.html`），`url` 传上面的固定链接，
+（2026-12-29 起改用 `publish_files` 发布 `private-site/`，见「日记本 Tab」一节）旧做法：发布用 `Artifact` 工具，`file_path` 传 `index.private.html`（有私密原文时；否则 `index.html`），`url` 传上面的固定链接，
 `capabilities` 传 `{"downloads": true}`（编辑系统的导出功能要用）。
 **同时部署 GitHub Pages 版**：`bash src/deploy_pages.sh`（把 build.py 生成的 `site/` 强推到
 `gh-pages` 分支）。改完记得 `git add` + commit + push 到当前分支（不要新建分支，除非用户要求）。
