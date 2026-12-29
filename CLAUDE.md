@@ -22,7 +22,9 @@ Mind OS」，和 40 本书读书笔记「读书宇宙 · Book OS」。**两者�
 
 ## 2026-12-29 日记本 Tab（`data-tab="diary"`，和下文冲突时以这节为准）
 
-左侧年份折叠 + 日期，右侧 2015–2026 全部日记原文连续滚动（OneNote 式），和日记思维库双向跳转。
+左侧年份折叠 + 日期，右侧 2013–2026 全部日记原文连续滚动（OneNote 式），和日记思维库双向跳转。
+- 2013–2014 年（97 篇）只有 markdown（Drive「日记」文件夹的 2013merged.md / 2014merged.md，放 `raw/2013.md`、`raw/2014.md`），由 `md_early.py` 转换，
+  只进日记本，**不进思维库/时间线**（用户 2026-12-29 要求）。手机看完整原文也用私密网页，不给 App 版加密码、仓库不改私有（同日决定）。
 - **完整原文只在私密 Artifact**：`data/private/diary.json` + `data/private/diary-img/`（gitignore，备份在
   `/mnt/project-files/mindos-rework/private/diary/`，`raw/` 里是 11 份年度 PDF 和新日记文档的 HTML）。新会话先从备份拷回 `data/private/`。
   公开版（index.html / site/）的日记本 Tab 只有说明和去私密网页的链接，案例展开后的按钮是 `Artifact 链接#d-日期`。原文不脱敏（用户要完整版）。

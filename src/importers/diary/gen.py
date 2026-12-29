@@ -266,6 +266,8 @@ if __name__=='__main__':
         for es,im,st,lg in ex.map(one,YR): al+=es; IM.update(im); print(es[0]['y'],st,lg)
         # stats/log 是各进程累计值，直接取最后一次会重复，改为下面串行统计
     G=google(IM); al+=G
+    from md_early import early
+    al=early()+al   # 2013–2014：只有 markdown
     # 年度 PDF 里没有、只存在于 markdown 导出里的日记
     md=open('raw/2025_md.md',encoding='utf-8').read()
     for sec in re.split(r'(?m)^# (?=1-12月/)',md):

@@ -2293,7 +2293,7 @@
   function diaryEntryHTML(e){
     var refs = diaryRefMap()[e.id] || [];
     return '<article class="nb-entry" id="' + e.id + '"><h3>' + esc(e.t || '（无标题）') + '</h3>' +
-      '<div class="nb-when">' + esc(diaryFull(e)) + (e.c ? '　·　原页时间 ' + esc(e.c) : '') + '</div>' +
+      '<div class="nb-when">' + esc(diaryFull(e)) + (e.c ? '　·　' + (e.c.indexOf('原文件') === 0 ? '' : '原页时间 ') + esc(e.c) : '') + '</div>' +
       (refs.length ? '<div class="nb-chips">' + refs.map(function(r){
         return '<button class="nb-chip" data-jump-kb="' + r.p.id + '" data-case="' + r.i + '" title="' + esc(r.p.title) + '">💡 思维库 · ' + esc(r.p.keyword) + ' →</button>'; }).join('') + '</div>' : '') +
       '<div class="nb-body">' + (e.h || '<p class="nb-empty">（原件这一页只有标题，没有正文）</p>') + '</div></article>';
