@@ -949,7 +949,12 @@
   }
 
   function caseItemHTML(p, o, recentClass){
-    if(!PRIVATE_CTX) return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div><div class="ctext editable" data-key="' + p.id + '::case::' + o.i + '">' + emphFieldHTML(p, 'cases', p.id + '::case::' + o.i, o.c.text) + '</div></div>';
+    // 公开版（App/Pages）没有日记原文：点案例展开同一天的原话（原话本来就公开）；没有原话的案例不可点
+    if(!PRIVATE_CTX){
+      var sameDay = (p.quotes || []).filter(function(q){ return q.date === o.c.date; });
+      if(!sameDay.length) return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div><div class="ctext editable" data-key="' + p.id + '::case::' + o.i + '">' + emphFieldHTML(p, 'cases', p.id + '::case::' + o.i, o.c.text) + '</div></div>';
+      o = {i: o.i, c: Object.assign({}, o.c, {context: sameDay.map(function(q){ return '「' + q.text + '」'; }).join('\n\n')})};
+    }
     var key = p.id + '::case::' + o.i;
     var ctxKey = key + '::ctx';
     var open = !!state.showCtxFor[ctxKey];
@@ -999,10 +1004,6 @@
         cases.map(function(o){ return caseItemHTML(p, o, false); }).join('') + '</div>';
     }
     var quotes = p.quotes || [];
-    if(!PRIVATE_CTX && quotes.length){
-      html += '<div class="section-label" data-id="q-' + p.id + '">💬 原话集（' + quotes.length + '）</div>' +
-        quotes.map(function(qt, idx){ return quoteBlockHTML(p, qt, idx); }).join('');
-    }
     html += libRefChipsHTML(p) + '</div>';
     return html;
   }
