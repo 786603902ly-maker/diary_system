@@ -1,5 +1,5 @@
 <title>个人知识宇宙 · Mind OS · Book OS</title>
-<meta name="claude:search" content="个人知识库网页：日记思维库、原话集和时间线，加上读书总结、跨书普世概念地图、读书思维库卡片和书籍索引。按四象限分类，卡片原地展开，可搜索、标星和高亮。类似个人第二大脑或读书笔记百科。">
+<meta name="claude:search" content="个人知识库网页：日记思维库、原话集、时间线，以及可按年份和日期翻看的日记本，加上读书总结、跨书普世概念地图、读书思维库卡片和书籍索引。按四象限分类，卡片原地展开，可搜索、标星和高亮。类似个人第二大脑或读书笔记百科。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
   :root{
@@ -56,6 +56,57 @@
   [tabindex]:focus-visible, button:focus-visible, input:focus-visible, [contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
   .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;}
   body.edit-mode .wrap{padding-bottom:160px;}
+
+  /* ---------- 日记本（data-tab="diary"）：左侧年份/日期，右侧原文连续滚动 ---------- */
+  body.tab-diary .wrap,body.tab-diary .top-inner{max-width:1180px;}
+  .nb{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start;padding-top:14px;}
+  .nb-side{position:sticky;top:calc(var(--head-h,150px) + 10px);max-height:calc(100vh - var(--head-h,150px) - 20px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:6px;}
+  .nb-yr{display:flex;width:100%;align-items:center;gap:7px;border:0;background:none;cursor:pointer;padding:9px 8px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:700;text-align:left;}
+  .nb-yr:hover,.nb-day:hover{background:var(--bg-sunken);}
+  .nb-yr .chev{width:.8em;color:var(--ink-faint);font-size:.7rem;transition:transform .15s;} .nb-yr[aria-expanded="true"] .chev{transform:rotate(90deg);}
+  .nb-yr .cnt{margin-left:auto;font-size:.7rem;color:var(--ink-faint);font-weight:400;}
+  .nb-days{padding:0 0 6px 8px;} .nb-days[hidden]{display:none;}
+  .nb-day{display:flex;width:100%;gap:8px;align-items:baseline;border:0;background:none;cursor:pointer;text-align:left;padding:6px 8px;border-radius:6px;font-size:.78rem;color:var(--ink-soft);line-height:1.4;}
+  .nb-day .dd{flex:none;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);min-width:2.9em;}
+  .nb-day .dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .nb-day.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;} .nb-day.on .dd{color:var(--accent-ink);}
+  .nb-fab{display:none;}
+  .nb-shade{display:none;}
+  /* 纸张在深色模式下也保持白底：原文的高亮和文字颜色是按白纸配的 */
+  .nb-paper{background:#fff;color:#1f1f1f;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+  .nb-entry{padding:26px 34px 30px;border-bottom:1px solid #e3e3e3;}
+  .nb-yhead{padding:16px 34px;font-size:1.5rem;font-weight:700;color:#2f6b57;background:#f3f7f5;border-bottom:1px solid #e3e3e3;}
+  .nb-yhead:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+  .nb-entry h3{font-size:1.28rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;}
+  .nb-when{font-size:.74rem;color:#767676;margin:4px 0 0;padding-bottom:12px;}
+  .nb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;}
+  .nb-chip{border:1px solid #c9dad2;background:#eef5f1;color:#1b4a3c;border-radius:999px;padding:5px 11px;font-size:.76rem;cursor:pointer;text-align:left;line-height:1.35;}
+  .nb-chip:hover{border-color:#2f6b57;}
+  .nb-empty{color:#767676;font-size:.84rem;}
+  .nb-hit{animation:nbhit 3.2s ease-out;} @keyframes nbhit{0%,45%{box-shadow:0 0 0 6px #cfe8dc;background:#cfe8dc;}100%{box-shadow:0 0 0 6px transparent;background:transparent;}}
+  .nb-res{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg-elev);border-radius:var(--radius-sm);padding:10px 13px;margin:8px 0;cursor:pointer;font-size:.84rem;color:var(--ink-soft);} .nb-res b{color:var(--ink);} .nb-res mark{background:#fff2a8;color:#1b211e;}
+  .nb-note{max-width:640px;margin:26px auto;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;font-size:.92rem;} .nb-note p{margin:0 0 12px;}
+  .nb-go{display:inline-block;border:1px solid var(--accent);color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:7px 12px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;white-space:normal;margin-top:8px;}
+  .ctx-panel .nb-go{display:table;}
+  .nb-body{color:#1f1f1f;font:15px/1.7 KaiTi,STKaiti,"Kaiti SC","Songti SC",serif;overflow-wrap:anywhere;text-autospace:normal}
+  .nb-body p{margin:0;min-height:1em}.nb-body p.g{margin-top:.85em}.nb-body p.gg{margin-top:1.7em}
+  .nb-body .li{padding-left:1.35em}.nb-body .bu{display:inline-block;min-width:1.35em;margin-left:-1.35em;white-space:pre}
+  .nb-body mark{color:inherit;padding:.05em 0}
+  .nb-body img{display:block;max-width:100%;height:auto;margin:.6em 0}
+  .nb-body .tw{overflow-x:auto;margin:.6em 0}.nb-body table{border-collapse:collapse}.nb-body td{border:1px solid #b8b8b8;padding:.25em .5em;vertical-align:top;min-width:5em}
+  .nb-body .t{display:inline-block;margin-right:.3em;font-family:sans-serif}
+  .t-star::before{content:"★";color:#ed8733}.t-todo::before{content:"☐";color:#1f7f9f}.t-done::before{content:"☑";color:#c0392b}.t-q::before{content:"?";color:#8e44ad;font-weight:700}.t-dot::before{content:"●";color:#5b9bd5}
+  @media (max-width:760px){
+    body.tab-diary .title-row,body.tab-diary .controls .toggle-pill{display:none;}
+    .nb{display:block;padding-top:10px;}
+    .nb-side{position:fixed;z-index:60;left:0;top:0;bottom:0;width:min(300px,82vw);max-height:none;border-radius:0;border-width:0 1px 0 0;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;padding:calc(10px + env(safe-area-inset-top)) 8px calc(20px + env(safe-area-inset-bottom));}
+    .nb.open .nb-side{transform:none;visibility:visible;}
+    .nb.open .nb-shade{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.4);}
+    .nb-day{padding:10px 8px;font-size:.84rem;} .nb-yr{padding:12px 8px;font-size:1rem;}
+    .nb-fab{display:flex;align-items:center;gap:7px;position:fixed;z-index:40;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:11px 16px;font-size:.84rem;font-weight:600;box-shadow:var(--shadow);cursor:pointer;}
+    .nb-entry{padding:20px 16px 24px;} .nb-yhead{padding:13px 16px;font-size:1.25rem;}
+    .nb-paper{margin:0 -8px;}
+  }
 
   /* ---------- header ---------- */
   header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
@@ -502,6 +553,7 @@
           <button class="tab active" data-tab="kb">日记思维库</button>
           <button class="tab" data-tab="quotes">原话集</button>
           <button class="tab" data-tab="timeline">时间线记录</button>
+          <button class="tab" data-tab="diary">日记本</button>
         </div>
         <div class="tab-divider"></div>
         <div class="tab-group">
@@ -555,10 +607,13 @@
   var DATA = JSON.parse(document.getElementById('mind-os-data').textContent);
   // 私密版才带案例当天日记原文（点案例展开）；公开版没有原文，保留原话集
   var PRIVATE_CTX = !!(DATA.meta && DATA.meta.privateContext);
+  // 日记本：完整原文只在私密网页里（diary.json + diary-img/ 和页面放在一起，打开这个 Tab 时才加载）
+  var DIARY_ON = !!(DATA.meta && DATA.meta.diaryBook);
+  var PRIVATE_URL = 'https://claude.ai/artifact/7aktDyUBp7Xa8pWHSVQv9d';
   var BOOKS = JSON.parse(document.getElementById('book-os-data').textContent);
   var SUMMARIES = JSON.parse(document.getElementById('book-summaries-data').textContent);
   var NOTES = JSON.parse(document.getElementById('book-notes-data').textContent);
-  var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', summary:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
+  var TAB_FAMILY = {kb:'mindos', quotes:'mindos', timeline:'mindos', diary:'mindos', summary:'bookos', library:'bookos', graph:'bookos', books:'bookos'};
   var TIMELINE_START = DATA.meta.timelineStart || '2017-09-25';
   var state = { tab:'kb', search:'', kbSort:'mentions', recentOnly:false, starOnly:false, editMode:false, expanded:{}, showRootFor:{}, showCtxFor:{}, jumpTo:null, graphMode:'library', timelineCategory:null, navStack:[] };
 
@@ -794,6 +849,9 @@
   // ---------- tabs ----------
   function setActiveTab(name){
     document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === name); });
+    // 手机上标签栏放不下：把当前标签滚进可见范围
+    var at = document.querySelector('.tab.active'), bar = document.querySelector('.tabs');
+    if(at && bar) bar.scrollLeft += at.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - at.offsetWidth) / 2;
   }
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
@@ -948,12 +1006,17 @@
       '<div class="ctx-panel' + (open ? ' open' : '') + '">' + esc(context) + '</div>';
   }
 
+  function diaryLinkHTML(c, pid, ci){
+    if(!c.nb) return '';
+    return DIARY_ON ? '<button class="nb-go" data-jump-diary="' + c.nb[0] + '" data-para="' + c.nb[1] + '">📔 看这天的完整日记 →</button>'
+      : '<a class="nb-go" href="' + PRIVATE_URL + '#' + c.nb[0] + '" target="_blank" rel="noopener">📔 去私密网页看完整日记 ↗</a>';
+  }
   function caseItemHTML(p, o, recentClass){
     // 公开版（App/Pages）没有日记原文：点案例展开同一天的原话（原话本来就公开）；没有原话的案例不可点
     if(!PRIVATE_CTX){
       var sameDay = (p.quotes || []).filter(function(q){ return q.date === o.c.date; });
-      if(!sameDay.length) return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div><div class="ctext editable" data-key="' + p.id + '::case::' + o.i + '">' + emphFieldHTML(p, 'cases', p.id + '::case::' + o.i, o.c.text) + '</div></div>';
-      o = {i: o.i, c: Object.assign({}, o.c, {context: sameDay.map(function(q){ return '「' + q.text + '」'; }).join('\n\n')})};
+      if(!sameDay.length && !o.c.nb) return '<div class="case-item' + (recentClass ? ' recent' : '') + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div><div class="ctext editable" data-key="' + p.id + '::case::' + o.i + '">' + emphFieldHTML(p, 'cases', p.id + '::case::' + o.i, o.c.text) + '</div></div>';
+      o = {i: o.i, c: Object.assign({}, o.c, {context: sameDay.map(function(q){ return '「' + q.text + '」'; }).join('\n\n') || '（这条没有单独摘出原话）'})};
     }
     var key = p.id + '::case::' + o.i;
     var ctxKey = key + '::ctx';
@@ -962,7 +1025,7 @@
     // 点一句案例 → 展开当天日记原文，再点收起（原话集已合进这里）
     return '<div class="case-item case-click' + (recentClass ? ' recent' : '') + (open ? ' ctx-open' : '') + '" data-ctx="' + ctxKey + '"><div class="cdate mono">' + esc(o.c.date || '') + '</div>' +
       '<div class="ctext editable" data-key="' + key + '">' + emphFieldHTML(p, 'cases', key, o.c.text) + '<span class="ctx-hint">' + (ctx ? (open ? ' ▲' : ' ▾') : '') + '</span></div>' +
-      '<div class="ctx-panel' + (open ? ' open' : '') + '">' + (ctx ? esc(ctx) : '<span class="ctx-none">没找到当天的日记原文</span>') + '</div></div>';
+      '<div class="ctx-panel' + (open ? ' open' : '') + '">' + (ctx ? esc(ctx) : '<span class="ctx-none">没找到当天的日记原文</span>') + diaryLinkHTML(o.c) + '</div></div>';
   }
 
   function quoteBlockHTML(p, qt, idx){
@@ -998,7 +1061,8 @@
         return '<li class="editable" data-key="' + k + '">' + emphFieldHTML(p, 'action', k, a) + '</li>';
       }).join('') + '</ul>';
     }
-    var cases = (p.cases || []).map(function(c, i){ return {c: c, i: i}; });
+    var cases = (p.cases || []).map(function(c, i){ return {c: c, i: i}; })
+      .sort(function(a, b){ return String(a.c.date).localeCompare(String(b.c.date)) || a.i - b.i; });
     if(cases.length){
       html += '<div class="section-label">📎 我的案例与笔记（' + cases.length + '）</div><div class="case-list">' +
         cases.map(function(o){ return caseItemHTML(p, o, false); }).join('') + '</div>';
@@ -1317,7 +1381,8 @@
       });
       Object.keys(byDate).forEach(function(date){
         var parts = byDate[date].slice().sort(function(a, b){ return a.type === b.type ? 0 : (a.type === 'quote' ? -1 : 1); });
-        items.push({ date: date, kind: 'insight', quadrant: p.quadrant, principleId: p.id, keyword: p.keyword, parts: parts });
+        var nbc = (p.cases || []).filter(function(c){ return c.date === date && c.nb; })[0];
+        items.push({ nb: nbc, date: date, kind: 'insight', quadrant: p.quadrant, principleId: p.id, keyword: p.keyword, parts: parts });
       });
     });
     var cutoff = parseDateTuple(TIMELINE_START);
@@ -1339,7 +1404,7 @@
         '<span class="ldate mono">' + esc(it.date || '') + '</span>' +
         '<div class="life-body">' +
           '<span class="chip-jump" data-jump-kb="' + it.principleId + '" style="margin-right:6px;">💡 ' + esc(it.keyword) + '</span>' +
-          partsHTML +
+          partsHTML + (it.nb ? diaryLinkHTML(it.nb) : '') +
         '</div></div>';
     }
     if(it.kind === 'health'){
@@ -2029,6 +2094,7 @@
   function goBack(){
     if(!state.navStack.length) return;
     var snap = state.navStack.pop();
+    state.keepScroll = snap.tab === 'diary';
     state.tab = snap.tab; setActiveTab(snap.tab);
     state.search = snap.search || ''; searchInput.value = state.search;
     state.timelineCategory = snap.timelineCategory;
@@ -2046,10 +2112,13 @@
     pushNav();
     state.tab = 'quotes'; setActiveTab('quotes'); state.search = ''; searchInput.value = ''; state.jumpTo = id; render();
   }
-  function jumpToKB(id){
+  function jumpToKB(id, caseIdx){
     id = resolvePrincipleId(id);
     pushNav();
-    state.tab = 'kb'; setActiveTab('kb'); state.search = ''; searchInput.value = ''; state.expanded[id] = true; state.jumpTo = id; render();
+    state.tab = 'kb'; setActiveTab('kb'); state.search = ''; searchInput.value = ''; state.expanded[id] = true;
+    state.jumpCase = caseIdx != null ? id + '::case::' + caseIdx + '::ctx' : null;
+    if(state.jumpCase) state.showCtxFor[state.jumpCase] = true;
+    state.jumpTo = id; render();
   }
   function jumpToConcept(id){
     id = resolveConceptId(id) || id;
@@ -2074,7 +2143,10 @@
     requestAnimationFrame(function(){
       var el = main.querySelector('[data-id="' + id + '"]');
       if(!el) return;
-      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+      var ce = state.jumpCase && el.querySelector('[data-ctx="' + state.jumpCase + '"]'); state.jumpCase = null;
+      if(ce) el = ce;
+      if(ce) window.scrollTo(0, Math.max(0, ce.getBoundingClientRect().top + window.pageYOffset - document.querySelector('header.top').getBoundingClientRect().height - 24));
+      else el.scrollIntoView({behavior: 'smooth', block: 'center'});
       el.classList.add('flash');
       setTimeout(function(){ el.classList.remove('flash'); }, 1600);
     });
@@ -2123,6 +2195,7 @@
   // ---------- delegated click handling (shared across both systems: same class names / data-attrs) ----------
   main.addEventListener('click', function(e){
     var t = e.target;
+    if(t.closest && diaryClick(t)) return;
     var starBtn = t.closest && t.closest('.star-btn');
     if(starBtn){ toggleStar(starBtn.getAttribute('data-id')); return; }
     var quoteBadge = t.closest && t.closest('.b-quote');
@@ -2130,7 +2203,7 @@
     var jumpQ = t.closest && t.closest('[data-jump-quotes]');
     if(jumpQ){ jumpToQuotes(jumpQ.getAttribute('data-jump-quotes')); return; }
     var jumpKB = t.closest && t.closest('[data-jump-kb]');
-    if(jumpKB){ jumpToKB(jumpKB.getAttribute('data-jump-kb')); return; }
+    if(jumpKB){ jumpToKB(jumpKB.getAttribute('data-jump-kb'), jumpKB.getAttribute('data-case')); return; }
     var jumpCon = t.closest && t.closest('[data-jump-concept],[data-jump-pyramid]');
     if(jumpCon){ jumpToConcept(jumpCon.getAttribute('data-jump-concept') || jumpCon.getAttribute('data-jump-pyramid')); return; }
     if(t.closest && notesClick(t)) return;
@@ -2184,7 +2257,8 @@
   // ---------- controls visibility (recent-toggle is diary-only; stat-pill is book-only) ----------
   function renderControls(){
     var family = TAB_FAMILY[state.tab];
-    recentToggle.hidden = family !== 'mindos';
+    recentToggle.hidden = family !== 'mindos' || state.tab === 'diary';
+    starToggle.hidden = state.tab === 'diary';
     sortToggle.hidden = state.tab !== 'kb';
     var statPill = $('#stat-pill');
     statPill.hidden = family !== 'bookos';
@@ -2195,10 +2269,153 @@
     }
   }
 
+  // ---------- render: 日记本 tab ----------
+  var DIARY = null, diaryState = 'idle', diarySpy = null, diaryCur = null, diaryOpen = {}, diaryRefs = null;
+  function diaryRefMap(){
+    if(diaryRefs) return diaryRefs;
+    diaryRefs = {};
+    DATA.principles.forEach(function(p){ (p.cases || []).forEach(function(c, i){
+      if(!c.nb) return;
+      var l = diaryRefs[c.nb[0]] = diaryRefs[c.nb[0]] || [];
+      if(!l.some(function(x){ return x.p === p; })) l.push({p: p, i: i});
+    }); });
+    return diaryRefs;
+  }
+  function loadDiary(){
+    if(diaryState !== 'idle') return;
+    diaryState = 'loading';
+    fetch('diary.json').then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){ DIARY = d; diaryState = 'ok'; if(state.tab === 'diary') render(); })
+      .catch(function(){ diaryState = 'error'; if(state.tab === 'diary') render(); });
+  }
+  function diaryLabel(e){ return e.d ? e.d.slice(5).replace('-', '/') : '无日期'; }
+  function diaryFull(e){ return e.d ? e.d.replace(/-/g, '/') : e.y + ' 无日期'; }
+  function diaryEntryHTML(e){
+    var refs = diaryRefMap()[e.id] || [];
+    return '<article class="nb-entry" id="' + e.id + '"><h3>' + esc(e.t || '（无标题）') + '</h3>' +
+      '<div class="nb-when">' + esc(diaryFull(e)) + (e.c ? '　·　' + (e.c.indexOf('原文件') === 0 ? '' : '原页时间 ') + esc(e.c) : '') + '</div>' +
+      (refs.length ? '<div class="nb-chips">' + refs.map(function(r){
+        return '<button class="nb-chip" data-jump-kb="' + r.p.id + '" data-case="' + r.i + '" title="' + esc(r.p.title) + '">💡 思维库 · ' + esc(r.p.keyword) + ' →</button>'; }).join('') + '</div>' : '') +
+      '<div class="nb-body">' + (e.h || '<p class="nb-empty">（原件这一页只有标题，没有正文）</p>') + '</div></article>';
+  }
+  function renderDiarySearch(q){
+    var hits = [];
+    DIARY.entries.forEach(function(e){
+      if(e.x === undefined) e.x = stripHTML(e.h.replace(/<\/p>|<br>|<\/td>/g, ' ')).replace(/&quot;/g, '"');
+      var i = e.x.toLowerCase().indexOf(q), inT = e.t.toLowerCase().indexOf(q) !== -1;
+      if(i !== -1 || inT) hits.push({e: e, i: i});
+    });
+    main.innerHTML = '<p class="nb-empty" style="margin-top:16px">日记原文里有 ' + hits.length + ' 篇提到「' + esc(state.search) + '」</p>' + hits.map(function(h){
+      var s = '';
+      if(h.i !== -1){ var a = Math.max(0, h.i - 30); s = (a ? '…' : '') + esc(h.e.x.slice(a, h.i)) + '<mark>' + esc(h.e.x.slice(h.i, h.i + q.length)) + '</mark>' + esc(h.e.x.slice(h.i + q.length, h.i + 90)) + '…'; }
+      return '<button class="nb-res" data-jump-diary="' + h.e.id + '" data-q="' + esc(state.search) + '"><b>' + esc(diaryFull(h.e)) + '　' + esc(h.e.s) + '</b><br>' + s + '</button>';
+    }).join('');
+  }
+  function renderDiary(){
+    if(!DIARY_ON){
+      main.innerHTML = '<div class="nb-note"><p><b>完整日记原文只放在私密网页里。</b></p><p>这个 App 版是公开网址，所以这里不放日记原文。私密网页只有你登录 Claude 后才能打开，里面的「日记本」可以按年份、日期翻看全部日记。</p>' +
+        '<a class="nb-go" href="' + PRIVATE_URL + '#diary" target="_blank" rel="noopener">📔 打开私密网页的日记本 ↗</a></div>';
+      return;
+    }
+    if(!DIARY){
+      main.innerHTML = '<div class="nb-note">' + (diaryState === 'error' ? '<p>日记没有加载成功，可能是网络断了。</p><button class="nb-go" data-diary-retry>重新加载</button>' : '正在打开日记本…') + '</div>';
+      loadDiary(); return;
+    }
+    var q = state.search.toLowerCase();
+    if(q){ renderDiarySearch(q); return; }
+    if(!diaryCur){ try{ diaryCur = localStorage.getItem('kos-diary-pos'); }catch(e){} }
+    if(!DIARY.entries.some(function(e){ return e.id === diaryCur; })) diaryCur = DIARY.entries[0].id;
+    var side = '', body = '';
+    DIARY.years.forEach(function(y){
+      var es = DIARY.entries.filter(function(e){ return e.y === y; });
+      side += '<button class="nb-yr" data-nb-year="' + y + '" aria-expanded="false"><span class="chev">▶</span>' + y + ' 年<span class="cnt">' + es.length + ' 篇</span></button>' +
+        '<div class="nb-days" data-days="' + y + '" hidden>' + es.map(function(e){
+          return '<button class="nb-day" data-nb-day="' + e.id + '" title="' + esc(e.t) + '"><span class="dd">' + diaryLabel(e) + '</span><span class="dt">' + esc(e.s) + '</span></button>'; }).join('') + '</div>';
+      body += '<div class="nb-yhead">' + y + ' 年</div>' + es.map(diaryEntryHTML).join('');
+    });
+    main.innerHTML = '<div class="nb" id="nb"><nav class="nb-side" aria-label="日记日期">' + side + '</nav><div class="nb-shade" data-nb-close></div>' +
+      '<div class="nb-paper">' + body + '</div><button class="nb-fab" data-nb-open>☰ <span id="nb-now"></span></button></div>';
+    Object.keys(diaryOpen).forEach(function(y){ if(diaryOpen[y]) diaryYear(y, true); });
+    var jump = state.jumpDiary; state.jumpDiary = null;
+    if(jump) diaryCur = jump.id;
+    diaryMark(diaryCur, true);
+    if(!state.keepScroll) requestAnimationFrame(function(){ diaryGo(diaryCur, jump); });
+    state.keepScroll = false;
+  }
+  function headH(){ var h = document.querySelector('header.top').getBoundingClientRect().height; document.documentElement.style.setProperty('--head-h', Math.round(h) + 'px'); return h; }
+  function diaryYear(y, open){
+    var b = main.querySelector('[data-nb-year="' + y + '"]'), d = main.querySelector('[data-days="' + y + '"]'); if(!b) return;
+    diaryOpen[y] = open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); d.hidden = !open;
+  }
+  function diaryMark(id, openYear){
+    diaryCur = id;
+    var e = DIARY.entries.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+    var old = main.querySelector('.nb-day.on'); if(old) old.classList.remove('on');
+    // 自动展开正在看的那一年；上一个自动展开的年份收回去，手动打开的不动
+    if(!diaryOpen[e.y]){
+      if(diaryMark.auto && diaryMark.auto !== e.y) diaryYear(diaryMark.auto, false);
+      diaryMark.auto = e.y; diaryYear(e.y, true);
+    }
+    var el = main.querySelector('[data-nb-day="' + id + '"]'), side = main.querySelector('.nb-side');
+    if(el){
+      el.classList.add('on');
+      var a = el.offsetTop, vis = a >= side.scrollTop + 30 && a <= side.scrollTop + side.clientHeight - 60;
+      if(!vis) side.scrollTop = a - side.clientHeight / 2;
+    }
+    var now = $('#nb-now'); if(now) now.textContent = diaryFull(e);
+    try{ localStorage.setItem('kos-diary-pos', id); }catch(err){}
+  }
+  function diaryGo(id, opt){
+    var el = document.getElementById(id); if(!el) return;
+    var target = el, hit = null, body = el.querySelector('.nb-body');
+    if(opt && opt.para >= 0) hit = body.children[opt.para];
+    if(opt && opt.q){ var ql = opt.q.toLowerCase(); hit = Array.prototype.filter.call(body.children, function(c){ return c.textContent.toLowerCase().indexOf(ql) !== -1; })[0]; }
+    var h = headH();
+    function at(){
+      var top = target.getBoundingClientRect().top + window.pageYOffset - h - 8;
+      if(hit){ var ht = hit.getBoundingClientRect().top + window.pageYOffset - h - 90; if(ht > top) top = ht; }
+      window.scrollTo(0, Math.max(0, top));
+    }
+    diarySpy = Date.now() + 400; at(); requestAnimationFrame(at);
+    diaryMark(id);
+    if(hit){ hit.classList.add('nb-hit'); setTimeout(function(){ hit.classList.remove('nb-hit'); }, 3300); }
+  }
+  // 滚动时让左边的日期跟着走（二分查找当前条目，不用给 800 篇都挂观察器）
+  var diaryTick = false;
+  window.addEventListener('scroll', function(){
+    if(state.tab !== 'diary' || !DIARY || diaryTick || Date.now() < diarySpy) return;
+    diaryTick = true;
+    requestAnimationFrame(function(){
+      diaryTick = false;
+      var es = main.querySelectorAll('.nb-entry'); if(!es.length || state.tab !== 'diary') return;
+      var y = document.querySelector('header.top').getBoundingClientRect().height + 60, lo = 0, hi = es.length - 1;
+      while(lo < hi){ var m = (lo + hi + 1) >> 1; if(es[m].getBoundingClientRect().top <= y) lo = m; else hi = m - 1; }
+      if(es[lo].id !== diaryCur) diaryMark(es[lo].id);
+    });
+  }, {passive: true});
+  window.addEventListener('resize', function(){ if(state.tab === 'diary') headH(); });
+  function jumpToDiary(id, opt){
+    pushNav();
+    state.tab = 'diary'; setActiveTab('diary'); state.search = ''; searchInput.value = '';
+    state.jumpDiary = Object.assign({id: id}, opt || {}); render();
+  }
+  function diaryClick(t){
+    var el, nb = $('#nb');
+    if((el = t.closest('[data-jump-diary]'))){ jumpToDiary(el.getAttribute('data-jump-diary'), {para: +(el.getAttribute('data-para') || -1), q: el.getAttribute('data-q')}); return true; }
+    if((el = t.closest('[data-nb-day]'))){ nb.classList.remove('open'); diaryGo(el.getAttribute('data-nb-day')); return true; }
+    if((el = t.closest('[data-nb-year]'))){ var y = el.getAttribute('data-nb-year'); if(diaryMark.auto == y) diaryMark.auto = null; diaryYear(y, !diaryOpen[y]); return true; }
+    if(t.closest('[data-nb-open]')){ nb.classList.add('open'); diaryMark(diaryCur); return true; }
+    if(t.closest('[data-nb-close]')){ nb.classList.remove('open'); return true; }
+    if(t.closest('[data-diary-retry]')){ diaryState = 'idle'; render(); return true; }
+    return false;
+  }
+
   function render(){
+    document.body.classList.toggle('tab-diary', state.tab === 'diary');
     if(state.tab === 'kb') renderKB();
     else if(state.tab === 'quotes') renderQuotes();
     else if(state.tab === 'timeline') renderTimeline();
+    else if(state.tab === 'diary') renderDiary();
     else if(state.tab === 'summary') renderSummary();
     else if(state.tab === 'notes') renderNotes();
     else if(state.tab === 'library') renderLibrary();
@@ -2215,7 +2432,8 @@
   if(location.hash && location.hash.length > 1){
     var hashId = decodeURIComponent(location.hash.slice(1));
     hashId = resolvePrincipleId(hashId);
-    if(principleById(hashId)){ state.tab = 'kb'; setActiveTab('kb'); state.expanded[hashId] = true; state.jumpTo = hashId; }
+    if(/^d-\d{4}-/.test(hashId) || hashId === 'diary'){ state.tab = 'diary'; setActiveTab('diary'); if(hashId !== 'diary') state.jumpDiary = {id: hashId}; }
+    else if(principleById(hashId)){ state.tab = 'kb'; setActiveTab('kb'); state.expanded[hashId] = true; state.jumpTo = hashId; }
     else if(resolveConceptId(hashId)){ var cid0 = resolveConceptId(hashId); state.tab = 'graph'; setActiveTab('graph'); state.expanded[cid0] = true; state.jumpTo = cid0; }
     else if(libById(hashId)){ state.tab = 'library'; setActiveTab('library'); state.expanded[hashId] = true; state.jumpTo = hashId; }
   }

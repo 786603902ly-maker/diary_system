@@ -22,6 +22,10 @@ PWA_DIR = ROOT / "src" / "pwa"
 OUT_FILE = ROOT / "index.html"
 PRIVATE_CTX = ROOT / "data" / "private" / "case-context.json"  # 案例当天日记原文，只进私密 Artifact，不进仓库
 PRIVATE_OUT = ROOT / "index.private.html"
+CASE_DIARY = ROOT / "data" / "case-diary.json"  # 案例 → 日记本页面编号/段落（只有编号，公开版也用）
+DIARY_FILE = ROOT / "data" / "private" / "diary.json"  # 日记本全文，只进私密 Artifact，不进仓库
+DIARY_IMG = ROOT / "data" / "private" / "diary-img"
+PRIVATE_DIR = ROOT / "private-site"  # 私密 Artifact 的发布目录（index.html + diary.json + diary-img/），gitignore
 SITE_DIR = ROOT / "site"
 
 PWA_HEAD = """<!doctype html>
@@ -39,6 +43,11 @@ PWA_HEAD = """<!doctype html>
     window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   }
 </script>
+"""
+
+
+# 以前由 Artifact 工具自动包在外面的几行样式；现在按文件发布，自己带上，表现保持一致（iOS 安全区留白）
+PRIVATE_HEAD_CSS = """<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 """
 
 
@@ -68,6 +77,13 @@ def main():
     notes = json.loads(NOTES_FILE.read_text(encoding="utf-8"))
     template = TEMPLATE_FILE.read_text(encoding="utf-8")
 
+    links = json.loads(CASE_DIARY.read_text(encoding="utf-8")) if CASE_DIARY.exists() else {}
+    for p in mind_os["principles"]:
+        for c in p.get("cases", []):
+            nb = links.get(f"{p['id']}|{c['date']}|{c['text']}")
+            if nb:
+                c["nb"] = nb
+
     out = template.replace("__MIND_OS_DATA__", inline_json(mind_os))
     out = out.replace("__BOOK_OS_DATA__", inline_json(book_os))
     out = out.replace("__BOOK_SUMMARIES_DATA__", inline_json(summaries))
@@ -80,6 +96,7 @@ def main():
         ctx = json.loads(PRIVATE_CTX.read_text(encoding="utf-8"))
         priv = json.loads(json.dumps(mind_os))
         priv.setdefault("meta", {})["privateContext"] = True
+        priv["meta"]["diaryBook"] = DIARY_FILE.exists()
         n = 0
         for p in priv["principles"]:
             for c in p.get("cases", []):
@@ -91,6 +108,13 @@ def main():
         pout = pout.replace("__BOOK_SUMMARIES_DATA__", inline_json(summaries))
         pout = pout.replace("__BOOK_NOTES_DATA__", inline_json(notes))
         PRIVATE_OUT.write_text(pout, encoding="utf-8")
+        shutil.rmtree(PRIVATE_DIR, ignore_errors=True)
+        PRIVATE_DIR.mkdir()
+        (PRIVATE_DIR / "index.html").write_text(
+            '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' + PRIVATE_HEAD_CSS + pout + "\n</html>\n", encoding="utf-8")
+        if DIARY_FILE.exists():
+            shutil.copy(DIARY_FILE, PRIVATE_DIR / "diary.json")
+            shutil.copytree(DIARY_IMG, PRIVATE_DIR / "diary-img")
         print(f"private build {PRIVATE_OUT} with {n} case contexts")
 
     distilled = sum(1 for b in book_os["books"] if b.get("status") != "queued")
